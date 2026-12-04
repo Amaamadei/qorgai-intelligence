@@ -12,6 +12,16 @@
   <a href="https://github.com/Amaamadei/qorgai-intelligence">Исходный код</a>
 </p>
 
+## Слайд для защиты · 3 минуты
+
+<p align="center">
+  <img src="public/media/qorgai-project-slide.png" alt="QORGAI: один слайд о проекте и пяти критериях оценки" width="100%" />
+</p>
+
+[Скачать PowerPoint](public/media/qorgai-project-slide.pptx) · [Открыть видео демонстрации](public/media/qorgai-demo.mp4)
+
+В заметках PowerPoint есть короткий сценарий выступления. В слайде отдельно отмечено, что записи демонстрационные, а подключение официального канала 109 — следующий шаг.
+
 ## Видео демонстрации
 
 [![Смотреть видео QORGAI](public/media/qorgai-dashboard.png)](public/media/qorgai-demo.mp4)
