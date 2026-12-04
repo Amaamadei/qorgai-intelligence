@@ -6,8 +6,8 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' });
 
 export const metadata: Metadata = {
-  title: 'QORGAI Intelligence',
-  description: 'Situational analytics platform for municipal service requests',
+  title: 'QORGAI · городская аналитика Кызылорды',
+  description: 'Демонстрационная платформа для анализа городских обращений Кызылорды',
 };
 
 export default function RootLayout({
@@ -16,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable} antialiased`}>
+    <html lang="ru" className={`${inter.variable} ${jetbrainsMono.variable} antialiased`}>
       <body className="min-h-screen bg-background text-foreground">
         {children}
       </body>

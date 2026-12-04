@@ -22,12 +22,10 @@ interface AIChatResponse {
 }
 
 const SUGGESTED_PROMPTS = [
-  'Summarize the current situation',
-  'What patterns do you see?',
-  'Which cases need immediate attention?',
-  'Group cases by common themes',
-  'What are the top priority districts?',
-  'Explain the connections between cases',
+  'Какие проблемы повторяются?',
+  'Какие обращения требуют внимания?',
+  'В каких районах больше обращений?',
+  'Найди возможные связанные проблемы',
 ];
 
 export function AIAnalyst({ cases, selectedCaseId }: AIAnalystProps) {
@@ -83,7 +81,10 @@ export function AIAnalyst({ cases, selectedCaseId }: AIAnalystProps) {
         }),
       });
 
-      if (!response.ok) throw new Error('Chat failed');
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Не удалось получить ответ. Попробуйте ещё раз.');
+      }
 
       const data: AIChatResponse = await response.json();
 
@@ -101,7 +102,7 @@ export function AIAnalyst({ cases, selectedCaseId }: AIAnalystProps) {
       setMessages(prev => [...prev, {
         id: crypto.randomUUID(),
         role: 'assistant',
-        content: 'Sorry, I encountered an error. Please try again.',
+        content: error instanceof Error ? error.message : 'Не удалось получить ответ. Попробуйте ещё раз.',
         timestamp: new Date(),
       }]);
     } finally {
@@ -122,10 +123,10 @@ export function AIAnalyst({ cases, selectedCaseId }: AIAnalystProps) {
             <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
             </svg>
-            AI Analyst
+            ИИ-аналитик
           </h2>
           <span className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full">
-            {contextCases.length} cases in context
+            {contextCases.length} обращений в контексте
           </span>
         </div>
         
@@ -149,8 +150,8 @@ export function AIAnalyst({ cases, selectedCaseId }: AIAnalystProps) {
             <svg className="w-12 h-12 mx-auto mb-3 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>
-            <p className="font-medium">Ask the AI Analyst</p>
-            <p className="text-sm mt-1">Select a case or use suggested prompts to start analysis</p>
+            <p className="font-medium">Задайте вопрос о проблемах города</p>
+            <p className="text-sm mt-1">Аналитик использует обращения из демонстрационного набора</p>
           </div>
         )}
         
@@ -214,7 +215,7 @@ export function AIAnalyst({ cases, selectedCaseId }: AIAnalystProps) {
             ref={inputRef}
             value={input}
             onChange={e => setInput(e.target.value)}
-            placeholder="Ask about cases, patterns, priorities..."
+            placeholder="Например: какие проблемы повторяются в центре?"
             className="flex-1 px-4 py-3 bg-muted border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none text-sm"
             rows={1}
             disabled={loading}
@@ -224,7 +225,7 @@ export function AIAnalyst({ cases, selectedCaseId }: AIAnalystProps) {
             disabled={!input.trim() || loading}
             className="px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 disabled:opacity-50 transition-opacity"
           >
-            Send
+            Отправить
           </button>
         </div>
       </form>

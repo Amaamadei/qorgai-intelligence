@@ -29,6 +29,13 @@ export default function Dashboard() {
   const [showNetwork, setShowNetwork] = useState(false);
   const [showAI, setShowAI] = useState(false);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab') === 'map') setActiveTab('map');
+    if (params.get('tab') === 'ai') setShowAI(true);
+    if (params.get('tab') === 'network') setShowNetwork(true);
+  }, []);
+
   const filteredCases = filterCases(demoCases, filters);
   const sortedCases = sortCases(filteredCases, sortBy, sortOrder);
   const stats = getDashboardStats();
@@ -83,7 +90,7 @@ export default function Dashboard() {
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >
-                List View
+                Список
               </button>
               <button
                 onClick={() => { setActiveTab('map'); setShowNetwork(false); setShowAI(false); }}
@@ -93,7 +100,7 @@ export default function Dashboard() {
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >
-                Map View
+                Карта
               </button>
               <div className="flex-1" />
               <div className="flex items-center gap-2">
@@ -102,10 +109,10 @@ export default function Dashboard() {
                   onChange={e => toggleSort(e.target.value as typeof sortBy)}
                   className="px-3 py-1.5 text-sm bg-muted border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value="created_at">Date</option>
-                  <option value="priority">Priority</option>
-                  <option value="category">Category</option>
-                  <option value="district">District</option>
+                  <option value="created_at">По дате</option>
+                  <option value="priority">По приоритету</option>
+                  <option value="category">По категории</option>
+                  <option value="district">По району</option>
                 </select>
                 <button
                   onClick={() => setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')}
@@ -134,21 +141,21 @@ export default function Dashboard() {
               {activeTab === 'list' && (
                 <div className="flex flex-col h-full p-6">
                   <div className="mb-6">
-                    <h1 className="text-2xl font-semibold mb-2">Cases Overview</h1>
+                    <h1 className="text-2xl font-semibold mb-2">Проблемы города</h1>
                     <p className="text-muted-foreground">
-                      {filteredCases.length} of {demoCases.length} cases shown
-                      {filters.categories.length > 0 && ` • ${filters.categories.length} category filter(s) active`}
-                      {filters.statuses.length > 0 && ` • ${filters.statuses.length} status filter(s) active`}
-                      {filters.priorities.length > 0 && ` • ${filters.priorities.length} priority filter(s) active`}
-                      {filters.districts.length > 0 && ` • ${filters.districts.length} district filter(s) active`}
+                      {filteredCases.length} из {demoCases.length} обращений · Кызылорда
+                      {filters.categories.length > 0 && ` • категорий: ${filters.categories.length}`}
+                      {filters.statuses.length > 0 && ` • статусов: ${filters.statuses.length}`}
+                      {filters.priorities.length > 0 && ` • приоритетов: ${filters.priorities.length}`}
+                      {filters.districts.length > 0 && ` • районов: ${filters.districts.length}`}
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
-                    <StatCard title="Total Cases" value={stats.total_cases} icon="file-text" />
-                    <StatCard title="Recent (30d)" value={stats.recent_count} icon="clock" color="var(--info)" />
-                    <StatCard title="Critical" value={stats.by_priority.critical} icon="alert-triangle" color="var(--destructive)" />
-                    <StatCard title="In Progress" value={stats.by_status.in_progress} icon="loader" color="var(--warning)" />
+                    <StatCard title="Всего обращений" value={stats.total_cases} icon="file-text" />
+                    <StatCard title="За 30 дней" value={stats.recent_count} icon="clock" color="var(--info)" />
+                    <StatCard title="Критических" value={stats.by_priority.critical} icon="alert-triangle" color="var(--destructive)" />
+                    <StatCard title="В работе" value={stats.by_status.in_progress} icon="loader" color="var(--warning)" />
                   </div>
 
                   <div className="flex-1 overflow-y-auto">
@@ -157,9 +164,9 @@ export default function Dashboard() {
                         <svg className="w-16 h-16 mb-4 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <p>No cases match the current filters</p>
+                        <p>По этим фильтрам обращений нет</p>
                         <button onClick={handleResetFilters} className="mt-4 text-primary hover:underline text-sm">
-                          Clear all filters
+                          Сбросить фильтры
                         </button>
                       </div>
                     ) : (
@@ -180,6 +187,12 @@ export default function Dashboard() {
 
               {activeTab === 'map' && (
                 <div className="h-full relative">
+                  <div className="absolute left-4 top-4 z-10 max-w-sm rounded-lg border border-border bg-card/95 p-4 shadow-lg backdrop-blur-sm">
+                    <h2 className="font-semibold">Карта обращений · Кызылорда</h2>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {filteredCases.length} обращений. Данные и точки на карте синтетические; это демонстрация, а не карта подтверждённых проблем.
+                    </p>
+                  </div>
                   <MapComponent
                     cases={demoCases}
                     filters={filters}
@@ -212,7 +225,7 @@ export default function Dashboard() {
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                   }`}
                 >
-                  Details
+                  Обращение
                 </button>
                 <button
                   onClick={() => { setShowNetwork(true); setShowAI(false); }}
@@ -222,7 +235,7 @@ export default function Dashboard() {
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                   }`}
                 >
-                  Network
+                  Связи
                 </button>
                 <button
                   onClick={() => { setShowAI(true); setShowNetwork(false); }}
@@ -232,7 +245,7 @@ export default function Dashboard() {
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                   }`}
                 >
-                  AI Analyst
+                  ИИ-аналитик
                 </button>
               </div>
 

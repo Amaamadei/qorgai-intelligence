@@ -54,6 +54,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(analysis);
   } catch (error) {
     console.error('AI analysis error:', error);
-    return NextResponse.json({ error: 'Analysis failed' }, { status: 500 });
+    const message = error instanceof Error ? error.message : 'Не удалось выполнить анализ. Попробуйте ещё раз.';
+    return NextResponse.json({ error: message }, { status: 502 });
   }
 }

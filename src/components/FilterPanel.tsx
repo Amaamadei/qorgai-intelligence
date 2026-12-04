@@ -61,20 +61,20 @@ export function FilterPanel({ filters, onChange, onReset }: FilterPanelProps) {
   return (
     <div className="fixed left-64 top-16 bottom-0 w-72 bg-card border-r border-border z-30 flex flex-col overflow-hidden">
       <div className="p-4 border-b border-border flex items-center justify-between">
-        <h2 className="font-semibold">Filters</h2>
+        <h2 className="font-semibold">Фильтры</h2>
         {hasActiveFilters && (
           <button
             onClick={onReset}
             className="text-xs text-primary hover:underline"
           >
-            Clear all
+            Очистить
           </button>
         )}
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-6">
         <FilterSection
-          title="Categories"
+          title="Категории"
           key="categories"
           expanded={expanded.includes('categories')}
           onToggle={() => toggleSection('categories')}
@@ -95,7 +95,7 @@ export function FilterPanel({ filters, onChange, onReset }: FilterPanelProps) {
         </FilterSection>
 
         <FilterSection
-          title="Status"
+          title="Статус"
           key="statuses"
           expanded={expanded.includes('statuses')}
           onToggle={() => toggleSection('statuses')}
@@ -116,7 +116,7 @@ export function FilterPanel({ filters, onChange, onReset }: FilterPanelProps) {
         </FilterSection>
 
         <FilterSection
-          title="Priority"
+          title="Приоритет"
           key="priorities"
           expanded={expanded.includes('priorities')}
           onToggle={() => toggleSection('priorities')}
@@ -137,7 +137,7 @@ export function FilterPanel({ filters, onChange, onReset }: FilterPanelProps) {
         </FilterSection>
 
         <FilterSection
-          title="Districts"
+          title="Районы"
           key="districts"
           expanded={expanded.includes('districts')}
           onToggle={() => toggleSection('districts')}
@@ -158,14 +158,14 @@ export function FilterPanel({ filters, onChange, onReset }: FilterPanelProps) {
         </FilterSection>
 
         <FilterSection
-          title="Date Range"
+          title="Период"
           key="dates"
           expanded={expanded.includes('dates')}
           onToggle={() => toggleSection('dates')}
         >
           <div className="space-y-3">
             <div>
-              <label className="text-xs text-muted-foreground block mb-1">From</label>
+                  <label className="text-xs text-muted-foreground block mb-1">С</label>
               <input
                 type="date"
                 value={filters.date_range.from || ''}
@@ -174,7 +174,7 @@ export function FilterPanel({ filters, onChange, onReset }: FilterPanelProps) {
               />
             </div>
             <div>
-              <label className="text-xs text-muted-foreground block mb-1">To</label>
+              <label className="text-xs text-muted-foreground block mb-1">По</label>
               <input
                 type="date"
                 value={filters.date_range.to || ''}

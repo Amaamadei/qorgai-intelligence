@@ -6,6 +6,7 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env.local') });
 import { demoCases } from '@/data/cases';
 
 let supabaseAdmin: (typeof import('@/lib/supabase/server'))['supabaseAdmin'];
+const caseDatabaseIds = new Map<string, string>();
 
 async function seedCases() {
   console.log('Seeding cases...');
@@ -30,12 +31,12 @@ async function seedCases() {
   const { data, error } = await supabaseAdmin
     .from('cases')
     .upsert(casesToInsert, { onConflict: 'external_id' })
-    .select();
+    .select('id, external_id');
 
   if (error) {
-    console.error('Error seeding cases:', error);
-    return;
+    throw new Error(`Не удалось загрузить обращения: ${error.message}`);
   }
+  data?.forEach(row => caseDatabaseIds.set(row.external_id, row.id));
   
   console.log(`Inserted/updated ${data?.length || 0} cases`);
 }
@@ -68,7 +69,7 @@ async function seedClusters() {
       );
 
       return {
-        case_ids: v.cases.map(c => c.id),
+        case_ids: v.cases.map(c => caseDatabaseIds.get(c.id)).filter((id): id is string => Boolean(id)),
         category: v.category,
         district: v.district,
         center_lat: centerLat,
@@ -84,8 +85,7 @@ async function seedClusters() {
     .select();
 
   if (error) {
-    console.error('Error seeding clusters:', error);
-    return;
+    throw new Error(`Не удалось загрузить кластеры: ${error.message}`);
   }
   
   console.log(`Inserted/updated ${data?.length || 0} clusters`);
@@ -99,6 +99,7 @@ async function main() {
     console.log('Seeding completed!');
   } catch (error) {
     console.error('Seeding failed:', error);
+    process.exitCode = 1;
   }
 }
 

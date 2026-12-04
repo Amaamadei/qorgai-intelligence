@@ -97,9 +97,9 @@ export function NetworkGraph({ cases, selectedCaseId, onCaseClick }: NetworkGrap
     const newNodes: Node[] = allCases.map((c, index) => ({
       id: c.id,
       type: 'case',
-      position: { 
-        x: index === 0 ? 0 : (Math.random() - 0.5) * 600, 
-        y: index === 0 ? 0 : (Math.random() - 0.5) * 400 
+      position: {
+        x: index === 0 ? 0 : Math.cos((index * 2 * Math.PI) / Math.max(allCases.length - 1, 1)) * 280,
+        y: index === 0 ? 0 : Math.sin((index * 2 * Math.PI) / Math.max(allCases.length - 1, 1)) * 180,
       },
       data: { case: c, selected: c.id === selectedCaseId },
       draggable: true,
@@ -131,8 +131,8 @@ export function NetworkGraph({ cases, selectedCaseId, onCaseClick }: NetworkGrap
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12a1 1 0 100-2 1 1 0 000 2zm9 3a1 1 0 100-2 1 1 0 000 2z" />
           </svg>
-          <p>Select a case to view network connections</p>
-          <p className="text-sm mt-1">Click on a case in the Map or Cases view</p>
+          <p>Выберите обращение, чтобы увидеть возможные связи</p>
+          <p className="text-sm mt-1">Нажмите на карточку в списке или точку на карте</p>
         </div>
       </div>
     );
@@ -158,14 +158,14 @@ export function NetworkGraph({ cases, selectedCaseId, onCaseClick }: NetworkGrap
 
 function getRelationshipReason(c1: Case, c2: Case): string {
   const reasons: string[] = [];
-  if (c1.category === c2.category) reasons.push('Same category');
-  if (c1.district === c2.district) reasons.push('Same district');
-  if (c1.priority === c2.priority) reasons.push('Same priority');
+  if (c1.category === c2.category) reasons.push('Одна категория');
+  if (c1.district === c2.district) reasons.push('Один район');
+  if (c1.priority === c2.priority) reasons.push('Один приоритет');
   
   const words1 = new Set(c1.description.toLowerCase().split(/\s+/).filter(w => w.length > 4));
   const words2 = new Set(c2.description.toLowerCase().split(/\s+/).filter(w => w.length > 4));
   const common = [...words1].filter(w => words2.has(w));
-  if (common.length > 0) reasons.push(`Shared terms: ${common.slice(0, 3).join(', ')}`);
+  if (common.length > 0) reasons.push(`Общие слова: ${common.slice(0, 3).join(', ')}`);
   
-  return reasons.join(' • ') || 'Possible connection';
+  return reasons.join(' • ') || 'Возможная связь';
 }

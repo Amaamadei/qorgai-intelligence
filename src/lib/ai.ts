@@ -70,7 +70,7 @@ export async function analyzeCaseWithAI(caseData: Case): Promise<AIAnalysisResul
     return parseAIResponse(response, caseData);
   } catch (error) {
     console.error('AI analysis failed:', error);
-    return getDemoAnalysis(caseData);
+    throw error;
   }
 }
 
@@ -79,52 +79,37 @@ function getDemoAnalysis(caseData: Case): AIAnalysisResult {
   return {
     ...baseResponse,
     similar_cases: caseData.similar_cases || [],
-    summary: `${baseResponse.summary} [Demo mode - using pre-computed analysis for ${caseData.category} category]`,
+    summary: `Демонстрационная оценка: ${baseResponse.summary}`,
   };
 }
 
 function buildAnalysisPrompt(caseData: Case): string {
-  return `Analyze this municipal service request and return a JSON response:
+  return `Ты — аналитик городских обращений Кызылорды. Проанализируй синтетическое обращение и верни только корректный JSON на русском языке:
 
-Title: ${caseData.title}
-Description: ${caseData.description}
-Category: ${caseData.category}
-District: ${caseData.district}
-Priority: ${caseData.priority}
+Заголовок: ${caseData.title}
+Описание: ${caseData.description}
+Категория: ${caseData.category}
+Район: ${caseData.district}
+Приоритет: ${caseData.priority}
 
 Return JSON with:
-- summary: 2-3 sentence summary
-- category: one of [water, lighting, roads, waste, infrastructure, other]
-- keywords: array of 5-7 relevant keywords
-- priority: one of [low, medium, high, critical]
-- similar_cases: array of case IDs (empty for now)
-- reasoning: explanation of classification logic
-- confidence: number 0-1`;
+- summary: краткое резюме на русском
+- category: одно из [water, lighting, roads, waste, infrastructure, other]
+- keywords: 3-6 ключевых слов на русском
+- priority: одно из [low, medium, high, critical]
+- similar_cases: массив идентификаторов похожих обращений
+- reasoning: короткое объяснение на русском
+- confidence: число от 0 до 1. Не выдавай предположения о причине за установленный факт.`;
 }
 
 async function callAIModel(prompt: string): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (apiKey) {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.3,
-            maxOutputTokens: 500,
-            responseMimeType: 'application/json',
-          },
-        }),
-      }
-    );
-    const data = await response.json();
-    return data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-  }
-  
-  throw new Error('No AI API key configured');
+  if (!apiKey) throw new Error('На сервере не задан GEMINI_API_KEY. Добавьте его в переменные окружения Vercel.');
+  const response = await fetchGemini(apiKey, {
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 0.3, maxOutputTokens: 700, responseMimeType: 'application/json' },
+  });
+  return response;
 }
 
 function parseAIResponse(response: string, caseData: Case): AIAnalysisResult {
@@ -139,13 +124,14 @@ function parseAIResponse(response: string, caseData: Case): AIAnalysisResult {
       reasoning: parsed.reasoning || 'AI classification',
       confidence: typeof parsed.confidence === 'number' ? parsed.confidence : 0.5,
     };
-  } catch {
-    return getDemoAnalysis(caseData);
+  } catch (error) {
+    console.error('Не удалось разобрать ответ Gemini:', error);
+    throw new Error('ИИ вернул ответ в неожиданном формате. Попробуйте ещё раз.');
   }
 }
 
 export async function chatWithAIAnalyst(request: AIChatRequest): Promise<AIChatResponse> {
-  const apiKey = process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   
   if (!apiKey) {
     return getDemoChatResponse(request);
@@ -157,7 +143,7 @@ export async function chatWithAIAnalyst(request: AIChatRequest): Promise<AIChatR
     return parseChatResponse(response, request.context_cases);
   } catch (error) {
     console.error('AI chat failed:', error);
-    return getDemoChatResponse(request);
+    throw error;
   }
 }
 
@@ -173,18 +159,18 @@ function getDemoChatResponse(request: AIChatRequest): AIChatResponse {
   let referenced: string[] = [];
   
   if (lastMessage.includes('summary') || lastMessage.includes('overview')) {
-    response = `Based on ${cases.length} cases in context: ${categories.join(', ')} issues across ${districts.join(', ')} districts. Priority distribution: ${priorities.join(', ')}.`;
+    response = `В контексте ${cases.length} обращений: категории ${categories.join(', ')} по районам ${districts.join(', ')}. Встречаются уровни приоритета: ${priorities.join(', ')}.`;
     referenced = cases.slice(0, 5).map(c => c.id);
   } else if (lastMessage.includes('cluster') || lastMessage.includes('group') || lastMessage.includes('pattern')) {
-    response = `Found potential clusters: ${categories.length} categories with geographic overlap in ${districts[0] || 'multiple'} districts. Water and roads issues show highest co-occurrence.`;
+    response = `В демонстрационных данных есть обращения ${categories.length} категорий в нескольких районах. Возможные совпадения нужно проверить по адресам и времени поступления.`;
     referenced = cases.filter(c => c.category === 'water' || c.category === 'roads').slice(0, 5).map(c => c.id);
   } else if (lastMessage.includes('priority') || lastMessage.includes('urgent')) {
     const critical = cases.filter(c => c.priority === 'critical').length;
     const high = cases.filter(c => c.priority === 'high').length;
-    response = `Priority analysis: ${critical} critical, ${high} high priority cases. Recommend immediate attention to water main breaks and road hazards.`;
+    response = `По текущей выборке: критических обращений — ${critical}, с высоким приоритетом — ${high}. Это синтетические данные; оценку нужно проверить перед принятием решений.`;
     referenced = cases.filter(c => c.priority === 'critical' || c.priority === 'high').slice(0, 5).map(c => c.id);
   } else {
-    response = `I can analyze the ${cases.length} cases in context. Ask me about: summaries, clusters, priorities, categories, districts, or specific case details. [Demo mode - limited responses]`;
+    response = `Я могу проанализировать ${cases.length} обращений в контексте. Спросите о повторяющихся проблемах, районах, приоритетах или конкретных обращениях. Сейчас используется демонстрационный ответ.`;
     referenced = cases.slice(0, 3).map(c => c.id);
   }
   
@@ -193,45 +179,49 @@ function getDemoChatResponse(request: AIChatRequest): AIChatResponse {
 
 function buildChatPrompt(request: AIChatRequest): string {
   const casesSummary = request.context_cases.map(c => 
-    `${c.id}: [${c.category}] ${c.title} - ${c.district} - ${c.priority}`
+    `${c.id}: [${c.category}] ${c.title} — ${c.district} — ${c.priority}. ${c.description}`
   ).join('\n');
   
   const messages = request.messages.map(m => `${m.role}: ${m.content}`).join('\n');
   
-  return `You are an AI analyst for a municipal intelligence platform. Answer questions about these cases:
+  return `Ты — ИИ-аналитик платформы QORGAI для анализа городских обращений Кызылорды. Отвечай на русском языке, опирайся только на предоставленную выборку. Явно отмечай, что записи синтетические, не придумывай адреса, причины и факты. Разделяй наблюдение и гипотезу. Если данных недостаточно — скажи об этом. Указывай ID обращений, на которые опирается вывод.
 
+Демонстрационные обращения:
 ${casesSummary}
 
-Conversation:
+Диалог:
 ${messages}
-
-Provide a concise, structured response. Reference specific case IDs when relevant.`;
+`;
 }
 
 async function callChatModel(prompt: string): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (apiKey) {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: 800,
-          },
-        }),
-      }
-    );
-    const data = await response.json();
-    return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  if (!apiKey) throw new Error('На сервере не задан GEMINI_API_KEY. Добавьте его в переменные окружения Vercel.');
+  return fetchGemini(apiKey, {
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 0.4, maxOutputTokens: 1000 },
+  });
+}
+
+async function fetchGemini(apiKey: string, body: Record<string, unknown>): Promise<string> {
+  const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+    body: JSON.stringify(body),
+    cache: 'no-store',
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = data?.error?.message || `ошибка HTTP ${response.status}`;
+    throw new Error(`Gemini не ответил: ${message}`);
   }
-  throw new Error('No AI API key configured');
+  const text = data?.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text || '').join('').trim();
+  if (!text) throw new Error('Gemini вернул пустой ответ. Попробуйте ещё раз.');
+  return text;
 }
 
 function parseChatResponse(response: string, cases: Case[]): AIChatResponse {
-  const referenced = cases.slice(0, 5).map(c => c.id);
+  const availableIds = new Set(cases.map(c => c.id));
+  const referenced = [...response.matchAll(/CASE-\d{5}/g)].map(match => match[0]).filter((id, index, all) => availableIds.has(id) && all.indexOf(id) === index);
   return { message: response, referenced_cases: referenced };
 }

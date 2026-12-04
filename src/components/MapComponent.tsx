@@ -13,8 +13,8 @@ interface MapComponentProps {
   onCaseClick: (caseId: string) => void;
 }
 
-const DEFAULT_CENTER: [number, number] = [37.6176, 55.7558];
-const DEFAULT_ZOOM = 10;
+const DEFAULT_CENTER: [number, number] = [65.4823, 44.8488];
+const DEFAULT_ZOOM = 11;
 
 function createMarkerElement(c: Case, selectedCaseId: string | null) {
   const isSelected = c.id === selectedCaseId;
@@ -66,17 +66,27 @@ export function MapComponent({ cases, filters, selectedCaseId, onCaseClick }: Ma
     if (!mapContainer.current || map.current) return;
 
     const accessToken = process.env.NEXT_PUBLIC_MAPTILER_KEY || process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-    
     const styleUrl = accessToken
-      ? `https://api.maptiler.com/maps/dark/style.json?key=${accessToken}`
-      : 'https://demotiles.maplibre.org/style.json';
+      ? `https://api.maptiler.com/maps/streets-v2-dark/style.json?key=${accessToken}`
+      : {
+          version: 8 as const,
+          sources: {
+            openstreetmap: {
+              type: 'raster' as const,
+              tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+              tileSize: 256,
+              attribution: '© OpenStreetMap contributors',
+            },
+          },
+          layers: [{ id: 'openstreetmap', type: 'raster' as const, source: 'openstreetmap' }],
+        };
 
     map.current = new maplibregl.Map({
       container: mapContainer.current,
       style: styleUrl,
       center: DEFAULT_CENTER,
       zoom: DEFAULT_ZOOM,
-      attributionControl: false,
+      attributionControl: { compact: true },
     });
 
     map.current.addControl(new maplibregl.NavigationControl(), 'top-right');
@@ -84,6 +94,9 @@ export function MapComponent({ cases, filters, selectedCaseId, onCaseClick }: Ma
 
     map.current.on('load', () => {
       setMapLoaded(true);
+    });
+    map.current.on('error', (event) => {
+      console.error('Ошибка загрузки карты:', event.error);
     });
 
     return () => {
@@ -142,21 +155,21 @@ export function MapComponent({ cases, filters, selectedCaseId, onCaseClick }: Ma
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
             </svg>
-            <p className="text-muted-foreground">Loading map...</p>
+            <p className="text-muted-foreground">Загружаем карту Кызылорды…</p>
           </div>
         </div>
       )}
       
       <div className="absolute bottom-4 left-4 right-4 md:left-auto md:right-4 md:bottom-4 md:w-64 bg-card/95 backdrop-blur-sm border border-border rounded-lg p-3 shadow-lg">
-        <div className="text-xs text-muted-foreground mb-2">Map Legend</div>
+        <div className="text-xs text-muted-foreground mb-2">Категории обращений</div>
         <div className="flex flex-wrap gap-2">
           {[
-            { label: 'Water', color: getCategoryColor('water') },
-            { label: 'Lighting', color: getCategoryColor('lighting') },
-            { label: 'Roads', color: getCategoryColor('roads') },
-            { label: 'Waste', color: getCategoryColor('waste') },
-            { label: 'Infrastructure', color: getCategoryColor('infrastructure') },
-            { label: 'Other', color: getCategoryColor('other') },
+            { label: 'Вода и канализация', color: getCategoryColor('water') },
+            { label: 'Освещение', color: getCategoryColor('lighting') },
+            { label: 'Дороги', color: getCategoryColor('roads') },
+            { label: 'Вывоз отходов', color: getCategoryColor('waste') },
+            { label: 'Инфраструктура', color: getCategoryColor('infrastructure') },
+            { label: 'Другое', color: getCategoryColor('other') },
           ].map(item => (
             <span key={item.label} className="flex items-center gap-1 text-xs">
               <span className="w-3 h-3 rounded-full border border-white/20" style={{ backgroundColor: item.color }} />

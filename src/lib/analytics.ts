@@ -103,33 +103,33 @@ export function calculatePriority(caseData: Partial<Case>): CasePriority {
 
 export function getCategoryLabel(category: CaseCategory): string {
   const labels: Record<CaseCategory, string> = {
-    water: 'Water & Sewage',
-    lighting: 'Street Lighting',
-    roads: 'Roads & Transport',
-    waste: 'Waste Management',
-    infrastructure: 'Public Infrastructure',
-    other: 'Other',
+    water: 'Вода и канализация',
+    lighting: 'Уличное освещение',
+    roads: 'Дороги и транспорт',
+    waste: 'Вывоз отходов',
+    infrastructure: 'Городская инфраструктура',
+    other: 'Другое',
   };
   return labels[category];
 }
 
 export function getStatusLabel(status: CaseStatus): string {
   const labels: Record<CaseStatus, string> = {
-    new: 'New',
-    in_progress: 'In Progress',
-    resolved: 'Resolved',
-    closed: 'Closed',
-    rejected: 'Rejected',
+    new: 'Новое',
+    in_progress: 'В работе',
+    resolved: 'Решено',
+    closed: 'Закрыто',
+    rejected: 'Отклонено',
   };
   return labels[status];
 }
 
 export function getPriorityLabel(priority: CasePriority): string {
   const labels: Record<CasePriority, string> = {
-    low: 'Low',
-    medium: 'Medium',
-    high: 'High',
-    critical: 'Critical',
+    low: 'Низкий',
+    medium: 'Средний',
+    high: 'Высокий',
+    critical: 'Критический',
   };
   return labels[priority];
 }

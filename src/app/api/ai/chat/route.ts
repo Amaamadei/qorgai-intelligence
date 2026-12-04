@@ -95,6 +95,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(response);
   } catch (error) {
     console.error('AI chat error:', error);
-    return NextResponse.json({ error: 'Chat failed' }, { status: 500 });
+    const message = error instanceof Error ? error.message : 'Не удалось связаться с ИИ. Попробуйте ещё раз.';
+    return NextResponse.json({ error: message }, { status: 502 });
   }
 }

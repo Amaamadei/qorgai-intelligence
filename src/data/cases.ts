@@ -3,149 +3,161 @@ import type { Case, CaseCategory, CaseStatus, CasePriority } from '@/types/case'
 const categories: CaseCategory[] = ['water', 'lighting', 'roads', 'waste', 'infrastructure', 'other'];
 const statuses: CaseStatus[] = ['new', 'in_progress', 'resolved', 'closed', 'rejected'];
 const priorities: CasePriority[] = ['low', 'medium', 'high', 'critical'];
-const districts = ['Central', 'North', 'South', 'East', 'West', 'Old Town', 'Industrial', 'University'];
-const sources = ['mobile_app', 'website', 'phone', 'email', 'walk_in'];
+const districts = ['Центральный район', 'Посёлок Тасбогет', 'Посёлок Белкөл', 'район КБИ', 'район Арай', 'район Акмешит', 'район Сырдарья', 'район Титова'];
+const sources = ['мобильное приложение', 'сайт', 'телефон', 'электронная почта', 'личное обращение'];
 
-const baseLat = 55.7558;
-const baseLng = 37.6176;
+const baseLat = 44.8488;
+const baseLng = 65.4823;
+
+// Кластеры вокруг центра Кызылорды: это синтетические точки для демонстрации, не реальные адреса.
+const districtCenters: Record<string, [number, number]> = {
+  'Центральный район': [44.8488, 65.4823],
+  'Посёлок Тасбогет': [44.745, 65.552],
+  'Посёлок Белкөл': [44.88, 65.58],
+  'район КБИ': [44.862, 65.495],
+  'район Арай': [44.84, 65.51],
+  'район Акмешит': [44.858, 65.46],
+  'район Сырдарья': [44.832, 65.45],
+  'район Титова': [44.82, 65.49],
+};
 
 const caseTemplates = [
   {
     category: 'water' as CaseCategory,
     titles: [
-      'Leaking water pipe on Main Street',
-      'No water pressure in apartment building',
-      'Burst pipe flooding basement',
-      'Discolored tap water reported',
-      'Water meter reading error',
-      'Fire hydrant leaking',
-      'Sewage backup in kitchen',
-      'Water main break on Oak Avenue',
+      'Протекает водопровод на улице',
+      'Слабый напор воды в жилом доме',
+      'Прорыв трубы затопил подвал',
+      'Жители сообщают о мутной воде',
+      'Ошибка в показаниях водомера',
+      'Протекает пожарный гидрант',
+      'Обратный сток канализации в квартире',
+      'Повреждён водопроводный участок',
     ],
     descriptions: [
-      'Resident reports water leaking from underground pipe near building entrance. Water pooling on sidewalk creating hazard.',
-      'Multiple apartments experiencing low water pressure since morning. Unable to shower or wash dishes.',
-      'Pipe burst in basement of residential building. Water damage to stored items and electrical panels.',
-      'Brown water coming from taps in several units. Residents concerned about water quality.',
-      'Water meter shows incorrect readings leading to overbilling. Requesting inspection and correction.',
-      'Fire hydrant at corner of 5th and Main has been dripping for 3 days. Wasting water and creating ice hazard.',
-      'Sewage backing up into ground floor apartment kitchen. Strong odor and health hazard.',
-      'Major water main break causing flooding on Oak Avenue. Road closed, multiple properties affected.',
+      'Житель сообщает о протечке подземной трубы у входа в здание. Вода скапливается на тротуаре.',
+      'В нескольких квартирах с утра слабый напор. Требуется проверить водоснабжение дома.',
+      'В подвале жилого дома прорвало трубу. Сообщается о затоплении помещения.',
+      'Из кранов в нескольких квартирах течёт мутная вода. Жители просят проверить качество.',
+      'Житель сообщает о неверных показаниях водомера и просит провести проверку.',
+      'Гидрант подтекает несколько дней. Вода расходуется и может создавать скользкий участок.',
+      'Сообщается о канализационном стоке в квартиру на первом этаже и сильном запахе.',
+      'Сообщается о повреждении водопровода и подтоплении дороги и ближайших участков.',
     ],
   },
   {
     category: 'lighting' as CaseCategory,
     titles: [
-      'Streetlight out on residential block',
-      'Flickering lights in park pathway',
-      'Broken lamp post after accident',
-      'Dark intersection causing safety concerns',
-      'LED upgrade request for neighborhood',
-      'Motion sensor light not working',
-      'Holiday lights not removed',
-      'Stadium lights too bright for residents',
+      'Не работают фонари на жилой улице',
+      'Мигает освещение в парке',
+      'Сломана опора освещения после ДТП',
+      'На перекрёстке не работает свет',
+      'Жители просят обновить уличное освещение',
+      'Не срабатывает датчик освещения',
+      'Не сняли праздничную подсветку',
+      'Свет стадиона мешает жителям',
     ],
     descriptions: [
-      'Three consecutive streetlights out on Maple Street between 10th and 12th Ave. Very dark at night.',
-      'Pathway lights in Central Park flickering intermittently. Creates unsafe conditions for evening walkers.',
-      'Lamp post knocked down by vehicle at intersection of 1st and Broadway. Exposed wires visible.',
-      'Intersection of Pine and 5th completely dark. Several near-miss accidents reported by drivers.',
-      'Residents requesting LED streetlight upgrade on Elm Street for better visibility and energy savings.',
-      'Motion-activated security light at community center entrance not triggering. Area remains dark.',
-      'Holiday decorations still up on municipal buildings in March. Requesting removal.',
-      'New stadium floodlights shining directly into bedroom windows of nearby apartments. Sleep disruption.',
+      'Три фонаря подряд не работают. Жители отмечают, что вечером участок плохо освещён.',
+      'Фонари на дорожке периодически мигают. Нужна проверка оборудования.',
+      'После ДТП опора освещения повреждена. Жители сообщают об открытых проводах.',
+      'На перекрёстке отсутствует освещение. Водители сообщают о рискованных ситуациях.',
+      'Жители просят заменить уличные фонари на более энергоэффективные.',
+      'Светильник с датчиком движения у входа не включается.',
+      'Жители просят убрать праздничную подсветку с городских зданий.',
+      'Освещение стадиона попадает в окна ближайших домов и мешает жителям.',
     ],
   },
   {
     category: 'roads' as CaseCategory,
     titles: [
-      'Large pothole damaging vehicles',
-      'Cracked pavement on bike lane',
-      'Faded crosswalk markings',
-      'Missing speed limit signs',
-      'Drainage grate sunken causing hazard',
-      'Asphalt crumbling at bus stop',
-      'Construction debris on roadway',
-      'Speed bump too aggressive',
+      'Большая выбоина повреждает автомобили',
+      'Трещины на велосипедной дорожке',
+      'Не видна разметка пешеходного перехода',
+      'Отсутствуют знаки ограничения скорости',
+      'Просела решётка водостока',
+      'Разрушается покрытие у остановки',
+      'Строительный мусор на проезжей части',
+      'Слишком высокий лежачий полицейский',
     ],
     descriptions: [
-      'Deep pothole in right lane of Highway 101 near exit 12. Multiple flat tires reported today.',
-      'Bike lane on Riverside Drive has extensive cracking. Cyclists forced into traffic lane.',
-      'Crosswalk at School Zone completely worn away. Children crossing unsafe.',
-      'Speed limit signs missing on 3-mile stretch of County Road 44. Drivers exceeding safe speeds.',
-      'Storm drain grate sunk 3 inches below pavement level. Motorcycle and bicycle hazard.',
-      'Bus stop waiting area pavement deteriorating. Wheelchair access compromised.',
-      'Gravel and construction materials spilled on lanes near downtown development site.',
-      'New speed bump on residential street too high. Damaging car suspensions at posted speed.',
+      'На правой полосе обнаружена глубокая выбоина. Жители сообщают о повреждении колёс автомобилей.',
+      'На велосипедной дорожке заметны протяжённые трещины, велосипедистам приходится выезжать на проезжую часть.',
+      'Разметка перехода возле школы почти не видна. Жители просят обновить её.',
+      'На участке дороги отсутствуют знаки ограничения скорости.',
+      'Решётка ливневого стока просела ниже уровня покрытия и может быть опасна для транспорта.',
+      'Покрытие площадки у остановки разрушается и затрудняет доступ маломобильным пассажирам.',
+      'На полосах рядом со стройкой рассыпаны гравий и строительные материалы.',
+      'Жители сообщают, что новый лежачий полицейский слишком высокий для безопасного проезда.',
     ],
   },
   {
     category: 'waste' as CaseCategory,
     titles: [
-      'Missed garbage collection',
-      'Overflowing dumpster behind restaurant',
-      'Illegal dumping in vacant lot',
-      'Recycling not separated properly',
-      'Hazardous waste left at curb',
-      'Compost bin missing from building',
-      'Trash scattered by wind/storms',
-      'Construction waste in residential area',
+      'Не вывезли мусор по графику',
+      'Переполнен контейнер возле кафе',
+      'Стихийная свалка на пустыре',
+      'В контейнере смешаны отходы',
+      'Опасные отходы оставили у дороги',
+      'У дома нет контейнера для органики',
+      'Ветер разнёс мусор по улице',
+      'Строительные отходы в жилом районе',
     ],
     descriptions: [
-      'Garbage truck missed entire block of Oak Street on Tuesday pickup. Bins overflowing since.',
-      'Commercial dumpster behind downtown restaurant overflowing. Attracting rodents and creating odor.',
-      'Large furniture, tires, and construction debris dumped in vacant lot at 3rd and Industrial.',
-      'Recycling bins contaminated with food waste. Entire load rejected at facility.',
-      'Paint cans, batteries, and chemicals left at curbside. Hazardous waste collection needed.',
-      'Apartment complex missing organic waste bins. Residents unable to compost food scraps.',
-      'After weekend storm, trash cans tipped over and contents scattered across neighborhood.',
-      'Renovation debris from commercial project spilling into adjacent residential street.',
+      'Во вторник мусоровоз не обслужил весь участок улицы. Контейнеры переполнены.',
+      'Контейнер возле кафе переполнен. Жители просят проверить график вывоза.',
+      'На пустыре оставили мебель, шины и строительный мусор. Нужна проверка территории.',
+      'В контейнер для переработки выбросили пищевые отходы. Просьба проверить сортировку.',
+      'У дороги оставили банки с краской, батарейки и химикаты. Нужен сбор опасных отходов.',
+      'Жители дома сообщают об отсутствии контейнера для органических отходов.',
+      'После ветра мусорные баки опрокинулись, отходы разнесло по улице.',
+      'Отходы после ремонта попадают с территории стройки на соседнюю улицу.',
     ],
   },
   {
     category: 'infrastructure' as CaseCategory,
     titles: [
-      'Broken bench in public park',
-      'Damaged playground equipment',
-      'Missing handicap ramp at library',
-      'Bus shelter glass shattered',
-      'Community center HVAC failure',
-      'Public fountain not working',
-      'Bike rack bent and unusable',
-      'Parking meter not accepting payment',
+      'Сломана скамейка в городском парке',
+      'Повреждено оборудование детской площадки',
+      'У библиотеки нет пандуса',
+      'Разбито стекло остановочного павильона',
+      'Не работает отопление в общественном центре',
+      'Не работает городской фонтан',
+      'Повреждена велопарковка',
+      'Паркомат не принимает оплату',
     ],
     descriptions: [
-      'Wooden bench in Riverside Park split and unstable. Safety hazard for elderly visitors.',
-      'Swing set chain broken, slide cracked at neighborhood playground. Children at risk.',
-      'Main library entrance lacks ADA-compliant ramp. Wheelchair users cannot access building.',
-      'Bus shelter at transit center has shattered glass panels. Exposed to weather.',
-      'Heating system failed at senior community center. Temperature below 60F during cold snap.',
-      'Decorative fountain in plaza dry for 3 months. Pump system needs repair.',
-      'Bike rack at train station bent by snow plow. Cyclists cannot secure bicycles.',
-      'Digital parking meter on Commerce Street rejecting coins and cards. Revenue loss.',
+      'Скамейка расколота и неустойчива. Жители просят проверить её безопасность.',
+      'На детской площадке повреждены качели и горка. Требуется осмотр оборудования.',
+      'У главного входа в библиотеку нет пандуса для маломобильных посетителей.',
+      'В остановочном павильоне разбиты стеклянные панели.',
+      'В общественном центре не работает система отопления. Нужна проверка.',
+      'Городской фонтан не работает несколько месяцев. Возможно, нужна проверка насоса.',
+      'Велопарковка погнута, велосипеды нельзя надёжно закрепить.',
+      'Паркомат отклоняет монеты и карты. Жители просят провести проверку.',
     ],
   },
   {
     category: 'other' as CaseCategory,
     titles: [
-      'Noise complaint from late venue',
-      'Abandoned vehicle on street',
-      'Graffiti on historic building',
-      'Stray animals in neighborhood',
-      'Permit violation for home business',
-      'Tree branches near power lines',
-      'Public WiFi not working in plaza',
-      'Snow removal inadequate on sidewalks',
+      'Жители жалуются на шум от заведения',
+      'Брошенный автомобиль на улице',
+      'Граффити на историческом здании',
+      'Безнадзорные животные в районе',
+      'Возможное нарушение правил работы бизнеса',
+      'Ветки деревьев рядом с электропроводами',
+      'Не работает городской Wi-Fi',
+      'Не убран снег на тротуарах',
     ],
     descriptions: [
-      'Music venue operating past permitted hours. Bass audible 3 blocks away until 2 AM.',
-      'Vehicle with expired plates parked on residential street for 3 weeks. Tires flat.',
-      'Spray paint vandalism on historic courthouse facade. Requires specialized cleaning.',
-      'Pack of 5-6 stray dogs roaming neighborhood. Residents afraid to walk pets.',
-      'Neighbor operating auto repair business from residential garage without permits.',
-      'Large oak branches within 2 feet of high-voltage lines. Storm risk.',
-      'Free municipal WiFi hotspot in town square offline for 2 weeks. Tourists affected.',
-      'Sidewalks on Maple Avenue not cleared 48 hours after snowfall. Pedestrians in street.',
+      'Жители сообщают о громкой музыке поздно вечером и просят проверить соблюдение правил.',
+      'Автомобиль долго стоит на жилой улице без движения. Жители просят проверить.',
+      'На фасаде исторического здания появилась краска. Требуется осмотр и подходящая очистка.',
+      'Жители сообщают о безнадзорных собаках и просят проверить ситуацию.',
+      'Поступило сообщение о возможном нарушении правил ведения бизнеса в жилом доме.',
+      'Ветки дерева близко подходят к электропроводам. Нужна проверка специалистами.',
+      'Городская точка Wi-Fi не работает. Жители просят проверить оборудование.',
+      'Тротуары после снегопада остаются неочищенными, пешеходам приходится идти по дороге.',
     ],
   },
 ];
@@ -156,15 +168,16 @@ function generateCases(): Case[] {
 
   caseTemplates.forEach((template) => {
     template.titles.forEach((title, idx) => {
-      const district = districts[Math.floor(Math.random() * districts.length)];
-      const status = statuses[Math.floor(Math.random() * statuses.length)];
-      const priority = priorities[Math.floor(Math.random() * priorities.length)];
-      const source = sources[Math.floor(Math.random() * sources.length)];
+      const district = districts[Math.floor(idx / 2)];
+      const status = statuses[(id * 7) % statuses.length];
+      const priority = priorities[(id * 5) % priorities.length];
+      const source = sources[id % sources.length];
       
-      const latOffset = (Math.random() - 0.5) * 0.1;
-      const lngOffset = (Math.random() - 0.5) * 0.1;
+      const [districtLat, districtLng] = districtCenters[district];
+      const latOffset = (((id * 17) % 21) - 10) * 0.0008;
+      const lngOffset = (((id * 13) % 21) - 10) * 0.0008;
       
-      const daysAgo = Math.floor(Math.random() * 60);
+      const daysAgo = (id * 11) % 60;
       const createdDate = new Date();
       createdDate.setDate(createdDate.getDate() - daysAgo);
       
@@ -176,8 +189,8 @@ function generateCases(): Case[] {
         status,
         priority,
         district,
-        latitude: baseLat + latOffset,
-        longitude: baseLng + lngOffset,
+        latitude: districtLat + latOffset,
+        longitude: districtLng + lngOffset,
         created_at: createdDate.toISOString(),
         source,
         is_demo: true,
@@ -188,25 +201,25 @@ function generateCases(): Case[] {
 
   // Add some additional cases with relationships
   const extraCases: Partial<Case>[] = [
-    { category: 'water', district: 'Central', title: 'Water leak at City Hall', description: 'Small leak detected in basement of City Hall building. Maintenance notified.' },
-    { category: 'water', district: 'Central', title: 'Low pressure at Central Library', description: 'Library staff reports weak water flow in restrooms and drinking fountains.' },
-    { category: 'roads', district: 'North', title: 'Pothole cluster on North Ave', description: 'Series of potholes forming along North Avenue between 1st and 5th Street.' },
-    { category: 'roads', district: 'North', title: 'Cracked pavement North Ave', description: 'Longitudinal cracking observed on North Avenue near the pothole cluster.' },
-    { category: 'lighting', district: 'South', title: 'Dark block on South Street', description: 'Four streetlights out on South Street between Elm and Oak.' },
-    { category: 'lighting', district: 'South', title: 'Flickering South Street lights', description: 'Remaining lights on South Street flickering, may fail soon.' },
-    { category: 'waste', district: 'East', title: 'Dumpster overflow East Plaza', description: 'Commercial dumpsters at East Plaza shopping center overflowing since Friday.' },
-    { category: 'waste', district: 'East', title: 'Trash accumulation East Plaza', description: 'Wind-blown litter accumulating around East Plaza dumpsters and parking lot.' },
+    { category: 'water', district: 'Центральный район', title: 'Протечка водопровода у общественного здания', description: 'Вода скапливается у входа в здание. Точку обращения нужно проверить на месте.' },
+    { category: 'water', district: 'Центральный район', title: 'Слабый напор воды в общественном здании', description: 'Поступило сообщение о слабом напоре в санитарных помещениях. Требуется проверка сети.' },
+    { category: 'roads', district: 'Посёлок Тасбогет', title: 'Несколько выбоин на участке дороги', description: 'На одном участке отмечено несколько выбоин. Возможно совпадение с соседними обращениями.' },
+    { category: 'roads', district: 'Посёлок Тасбогет', title: 'Трещины покрытия рядом с выбоинами', description: 'Сообщается о трещинах дорожного покрытия рядом с участком, где ранее отмечались выбоины.' },
+    { category: 'lighting', district: 'Посёлок Белкөл', title: 'Не работает освещение на улице', description: 'Жители сообщают о нескольких неработающих фонарях на одном участке улицы.' },
+    { category: 'lighting', district: 'Посёлок Белкөл', title: 'Мигают уличные фонари', description: 'Оставшиеся фонари мигают. Нужна проверка электросети и оборудования.' },
+    { category: 'waste', district: 'район КБИ', title: 'Переполнены контейнеры для отходов', description: 'Поступило сообщение о переполненных контейнерах. Требуется проверить график вывоза.' },
+    { category: 'waste', district: 'район КБИ', title: 'Мусор скопился возле контейнерной площадки', description: 'Вокруг контейнерной площадки скопился мусор. Возможна связь с обращением о переполнении.' },
   ];
 
   extraCases.forEach((extra) => {
-    const status = statuses[Math.floor(Math.random() * statuses.length)];
-    const priority = priorities[Math.floor(Math.random() * priorities.length)];
-    const source = sources[Math.floor(Math.random() * sources.length)];
+    const status = statuses[(id * 7) % statuses.length];
+    const priority = priorities[(id * 5) % priorities.length];
+    const source = sources[id % sources.length];
     
-    const latOffset = (Math.random() - 0.5) * 0.05;
-    const lngOffset = (Math.random() - 0.5) * 0.05;
+    const latOffset = (((id * 17) % 11) - 5) * 0.0007;
+    const lngOffset = (((id * 13) % 11) - 5) * 0.0007;
     
-    const daysAgo = Math.floor(Math.random() * 30);
+    const daysAgo = (id * 7) % 30;
     const createdDate = new Date();
     createdDate.setDate(createdDate.getDate() - daysAgo);
     
@@ -218,8 +231,8 @@ function generateCases(): Case[] {
       status,
       priority,
       district: extra.district!,
-      latitude: baseLat + latOffset,
-      longitude: baseLng + lngOffset,
+      latitude: districtCenters[extra.district!]?.[0] ?? baseLat + latOffset,
+      longitude: districtCenters[extra.district!]?.[1] ?? baseLng + lngOffset,
       created_at: createdDate.toISOString(),
       source,
       is_demo: true,
