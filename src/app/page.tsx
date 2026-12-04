@@ -74,7 +74,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-background">
       <Sidebar />
       
-      <div className="ml-64 flex flex-col min-h-screen">
+      <div className="app-shell-main ml-60 flex min-h-screen flex-col">
         <Header />
         
         <div className="flex-1 flex overflow-hidden">

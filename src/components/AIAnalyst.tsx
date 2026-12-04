@@ -47,7 +47,7 @@ export function AIAnalyst({ cases, selectedCaseId }: AIAnalystProps) {
         setContextCases([selectedCase, ...similar]);
       }
     } else {
-      setContextCases(cases.slice(0, 20));
+      setContextCases(cases);
     }
   }, [selectedCaseId, cases]);
 

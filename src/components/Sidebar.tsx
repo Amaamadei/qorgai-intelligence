@@ -17,11 +17,11 @@ export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <aside className={`fixed left-0 top-0 h-full bg-card border-r border-border transition-all duration-200 z-40 ${collapsed ? 'w-16' : 'w-64'}`}>
+    <aside aria-label="Основная навигация" className={`fixed left-0 top-0 h-full bg-card border-r border-border transition-all duration-200 z-40 ${collapsed ? 'w-14' : 'w-60'}`}>
       <div className="flex flex-col h-full">
         <div className="flex items-center justify-between h-16 px-4 border-b border-border">
           {!collapsed && (
-            <span className="font-semibold text-lg text-primary">QORGAI</span>
+          <span className="font-semibold text-lg tracking-[0.16em] text-foreground">QORGAI</span>
           )}
           <button
             onClick={() => setCollapsed(!collapsed)}

@@ -9,6 +9,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        'accent-purple': '#6B47DC',
+        surface: '#1C1E21',
+        'text-primary': '#F5F5F5',
+        'text-muted': '#6B7280',
         background: 'var(--background)',
         foreground: 'var(--foreground)',
         card: 'var(--card)',

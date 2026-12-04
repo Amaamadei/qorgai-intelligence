@@ -1,20 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import ReactFlow, { 
-  Node, 
-  Edge, 
-  Background, 
-  Controls, 
-  useNodesInitialized,
-  addEdge,
-  Connection,
-  NodeTypes,
-  EdgeTypes,
-} from 'reactflow';
+import { useMemo } from 'react';
+import ReactFlow, { Background, Controls, MiniMap, type Edge, type Node, type NodeTypes } from 'reactflow';
 import 'reactflow/dist/style.css';
 import type { Case } from '@/types/case';
-import { getCategoryColor, getPriorityColor, getCategoryLabel, getPriorityLabel } from '@/lib/analytics';
+import { getCategoryColor, getCategoryLabel, getPriorityColor, getPriorityLabel } from '@/lib/analytics';
 import { getSimilarCases } from '@/data/cases';
 
 interface NetworkGraphProps {
@@ -23,149 +13,114 @@ interface NetworkGraphProps {
   onCaseClick: (caseId: string) => void;
 }
 
-const nodeTypes: NodeTypes = {};
-const edgeTypes: EdgeTypes = {};
+interface CaseNodeData {
+  case: Case;
+  selected: boolean;
+}
 
-function CaseNode({ data }: { data: { case: Case; selected: boolean } }) {
-  const { case: c, selected } = data;
-  const color = getCategoryColor(c.category);
-  
+function CaseNode({ data }: { data: CaseNodeData }) {
+  const { case: item, selected } = data;
+  const color = getCategoryColor(item.category);
+
   return (
-    <div
-      className={`case-node p-3 rounded-lg min-w-[180px] max-w-[220px] transition-all duration-200 ${
-        selected ? 'ring-2' : ''
-      }`}
-      style={{
-        backgroundColor: 'var(--card)',
-        borderColor: selected ? color : 'var(--border)',
-        borderWidth: selected ? '2px' : '1px',
-        boxShadow: selected ? `0 0 12px ${color}60` : 'none',
-      }}
-    >
-      <div className="flex items-start gap-2 mb-2">
-        <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${color}20` }}>
-          <svg className="w-4 h-4" style={{ color }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            {c.category === 'water' && <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M18.07 5.93l1.41-1.41" />}
-            {c.category === 'lighting' && <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />}
-            {c.category === 'roads' && <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 18.657A8 8 0 016.343 7.343M13.949 14.949A8 8 0 0010.051 11.051m12.728 0A8 8 0 013.272 11.051m12.728 3.898A8 8 0 013.272 18.657m0-7.606A8 8 0 0010.051 7.343" />}
-            {c.category === 'waste' && <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11l-7 7-7-7M12 3v18M8 11h8" />}
-            {c.category === 'infrastructure' && <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />}
-            {c.category === 'other' && <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />}
-          </svg>
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="font-medium text-sm truncate">{c.title}</p>
-          <div className="flex items-center gap-1 mt-1">
-            <span className="px-1.5 py-0.5 text-xs rounded" style={{ backgroundColor: `${color}20`, color }}>
-              {getCategoryLabel(c.category)}
-            </span>
-            <span className="px-1.5 py-0.5 text-xs rounded" style={{ backgroundColor: `${getPriorityColor(c.priority)}20`, color: getPriorityColor(c.priority) }}>
-              {getPriorityLabel(c.priority)}
-            </span>
-          </div>
-        </div>
+    <div className={`w-[220px] rounded border bg-card px-3 py-2.5 shadow-lg ${selected ? 'border-primary ring-1 ring-primary' : 'border-border'}`}>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="font-mono text-[10px] text-muted-foreground">{item.id}</span>
+        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
       </div>
-      <p className="text-xs text-muted-foreground line-clamp-2">{c.description}</p>
-      <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1">
-          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /></svg>
-          {c.district}
-        </span>
+      <p className="line-clamp-2 text-xs font-medium leading-5 text-foreground">{item.title}</p>
+      <div className="mt-2 flex flex-wrap gap-1">
+        <span className="rounded-sm px-1.5 py-0.5 text-[10px]" style={{ color, backgroundColor: `${color}20` }}>{getCategoryLabel(item.category)}</span>
+        <span className="rounded-sm px-1.5 py-0.5 text-[10px]" style={{ color: getPriorityColor(item.priority), backgroundColor: `${getPriorityColor(item.priority)}20` }}>{getPriorityLabel(item.priority)}</span>
+      </div>
+      <p className="mt-2 truncate text-[10px] text-muted-foreground">{item.district}</p>
+    </div>
+  );
+}
+
+const nodeTypes: NodeTypes = { case: CaseNode };
+
+export function NetworkGraph({ cases, selectedCaseId, onCaseClick }: NetworkGraphProps) {
+  const activeCaseId = selectedCaseId ?? cases[0]?.id ?? null;
+  const activeCase = cases.find(item => item.id === activeCaseId) ?? null;
+
+  const relatedCases = useMemo(() => {
+    if (!activeCaseId) return [];
+    const available = new Set(cases.map(item => item.id));
+    return getSimilarCases(activeCaseId, 8).filter(item => available.has(item.id));
+  }, [activeCaseId, cases]);
+
+  const nodes = useMemo<Node<CaseNodeData>[]>(() => {
+    if (!activeCase) return [];
+    const graphCases = [activeCase, ...relatedCases];
+    return graphCases.map((item, index) => {
+      const angle = (Math.max(index, 1) * 2 * Math.PI) / Math.max(graphCases.length - 1, 1);
+      return {
+        id: item.id,
+        type: 'case',
+        position: index === 0 ? { x: 0, y: 0 } : { x: Math.cos(angle) * 360, y: Math.sin(angle) * 250 },
+        data: { case: item, selected: item.id === activeCase.id },
+        draggable: true,
+      };
+    });
+  }, [activeCase, relatedCases]);
+
+  const edges = useMemo<Edge[]>(() => {
+    if (!activeCase) return [];
+    return relatedCases.map(item => ({
+      id: `${activeCase.id}-${item.id}`,
+      source: activeCase.id,
+      target: item.id,
+      type: 'smoothstep',
+      label: getRelationshipReason(activeCase, item),
+      labelStyle: { fill: '#9ca3af', fontSize: 10 },
+      labelBgStyle: { fill: '#1c1e21' },
+      style: { stroke: getCategoryColor(activeCase.category), strokeWidth: 1.5 },
+    }));
+  }, [activeCase, relatedCases]);
+
+  if (cases.length === 0) {
+    return <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Нет обращений для построения связей.</div>;
+  }
+
+  return (
+    <div className="h-full min-h-[520px] w-full bg-background">
+      <div className="flex h-full flex-col">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Связанные обращения</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">Связи предполагают общую категорию, район или похожее описание.</p>
+          </div>
+          {activeCase && <span className="font-mono text-[11px] text-muted-foreground">{relatedCases.length} связей</span>}
+        </div>
+        <div className="min-h-0 flex-1">
+          <ReactFlow
+            nodes={nodes}
+            edges={edges}
+            nodeTypes={nodeTypes}
+            fitView
+            fitViewOptions={{ padding: 0.25, maxZoom: 1 }}
+            onNodeClick={(_event, node) => onCaseClick(node.id)}
+            nodesConnectable={false}
+            elementsSelectable
+            proOptions={{ hideAttribution: true }}
+          >
+            <Background color="#2a2d31" gap={22} />
+            <Controls />
+            <MiniMap nodeColor={node => getCategoryColor((node.data as CaseNodeData).case.category)} maskColor="rgba(16,17,19,0.72)" />
+          </ReactFlow>
+        </div>
       </div>
     </div>
   );
 }
 
-export function NetworkGraph({ cases, selectedCaseId, onCaseClick }: NetworkGraphProps) {
-  const [nodes, setNodes] = useState<Node[]>([]);
-  const [edges, setEdges] = useState<Edge[]>([]);
-  const initialized = useNodesInitialized();
-
-  useEffect(() => {
-    if (!selectedCaseId) {
-      setNodes([]);
-      setEdges([]);
-      return;
-    }
-
-    const selectedCase = cases.find(c => c.id === selectedCaseId);
-    if (!selectedCase) return;
-
-    const similarCases = getSimilarCases(selectedCaseId, 8);
-    const allCases = [selectedCase, ...similarCases];
-
-    const newNodes: Node[] = allCases.map((c, index) => ({
-      id: c.id,
-      type: 'case',
-      position: {
-        x: index === 0 ? 0 : Math.cos((index * 2 * Math.PI) / Math.max(allCases.length - 1, 1)) * 280,
-        y: index === 0 ? 0 : Math.sin((index * 2 * Math.PI) / Math.max(allCases.length - 1, 1)) * 180,
-      },
-      data: { case: c, selected: c.id === selectedCaseId },
-      draggable: true,
-    }));
-
-    const newEdges: Edge[] = similarCases.map((c, index) => ({
-      id: `edge-${selectedCaseId}-${c.id}`,
-      source: selectedCaseId,
-      target: c.id,
-      type: 'smoothstep',
-      style: { stroke: getCategoryColor(selectedCase.category), strokeWidth: 1.5 },
-      animated: true,
-      data: { relationship: getRelationshipReason(selectedCase, c) },
-    }));
-
-    setNodes(newNodes);
-    setEdges(newEdges);
-  }, [selectedCaseId, cases]);
-
-  const onConnect = (connection: Connection) => {
-    setEdges(eds => addEdge({ ...connection, type: 'smoothstep', animated: true }, eds));
-  };
-
-  if (!selectedCaseId) {
-    return (
-      <div className="w-full h-full flex items-center justify-center bg-background">
-        <div className="text-center text-muted-foreground p-8">
-          <svg className="w-16 h-16 mx-auto mb-4 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12a1 1 0 100-2 1 1 0 000 2zm9 3a1 1 0 100-2 1 1 0 000 2z" />
-          </svg>
-          <p>Выберите обращение, чтобы увидеть возможные связи</p>
-          <p className="text-sm mt-1">Нажмите на карточку в списке или точку на карте</p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <ReactFlow
-      nodes={nodes}
-      edges={edges}
-      onConnect={onConnect}
-      nodeTypes={nodeTypes}
-      edgeTypes={edgeTypes}
-      fitView={initialized}
-      onNodeClick={(_event, node) => onCaseClick(node.id)}
-      className="w-full h-full"
-      attributionPosition="bottom-left"
-    >
-      <Background color="var(--border)" gap={16} />
-      <Controls />
-    </ReactFlow>
-  );
-}
-
-function getRelationshipReason(c1: Case, c2: Case): string {
+function getRelationshipReason(first: Case, second: Case): string {
   const reasons: string[] = [];
-  if (c1.category === c2.category) reasons.push('Одна категория');
-  if (c1.district === c2.district) reasons.push('Один район');
-  if (c1.priority === c2.priority) reasons.push('Один приоритет');
-  
-  const words1 = new Set(c1.description.toLowerCase().split(/\s+/).filter(w => w.length > 4));
-  const words2 = new Set(c2.description.toLowerCase().split(/\s+/).filter(w => w.length > 4));
-  const common = [...words1].filter(w => words2.has(w));
-  if (common.length > 0) reasons.push(`Общие слова: ${common.slice(0, 3).join(', ')}`);
-  
-  return reasons.join(' • ') || 'Возможная связь';
+  if (first.category === second.category) reasons.push('категория');
+  if (first.district === second.district) reasons.push('район');
+  const firstWords = new Set(first.description.toLowerCase().split(/\s+/).filter(word => word.length > 4));
+  const sharedWords = [...new Set(second.description.toLowerCase().split(/\s+/).filter(word => word.length > 4 && firstWords.has(word)))];
+  if (sharedWords.length) reasons.push(`текст: ${sharedWords.slice(0, 2).join(', ')}`);
+  return reasons.join(' · ') || 'похожее обращение';
 }

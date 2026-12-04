@@ -59,7 +59,7 @@ export function FilterPanel({ filters, onChange, onReset }: FilterPanelProps) {
     filters.date_range.from || filters.date_range.to;
 
   return (
-    <div className="fixed left-64 top-16 bottom-0 w-72 bg-card border-r border-border z-30 flex flex-col overflow-hidden">
+    <div className="fixed left-60 top-16 bottom-0 z-30 flex w-72 flex-col overflow-hidden border-r border-border bg-card">
       <div className="p-4 border-b border-border flex items-center justify-between">
         <h2 className="font-semibold">Фильтры</h2>
         {hasActiveFilters && (

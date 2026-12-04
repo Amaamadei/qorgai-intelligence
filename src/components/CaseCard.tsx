@@ -12,10 +12,19 @@ interface CaseCardProps {
 export function CaseCard({ case: c, onClick, selected }: CaseCardProps) {
   return (
     <div
-      className={`group relative p-4 bg-card border border-border rounded-lg cursor-pointer transition-all duration-150 hover:border-primary/50 hover:shadow-lg ${
+      role="button"
+      tabIndex={0}
+      aria-label={`Открыть обращение ${c.id}: ${c.title}`}
+      className={`group relative w-full rounded-lg border border-border bg-card p-4 text-left transition-all duration-150 hover:border-primary/60 hover:bg-[#202226] ${
         selected ? 'border-primary bg-primary/5' : ''
       }`}
       onClick={onClick}
+      onKeyDown={event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onClick?.();
+        }
+      }}
     >
       <div className="flex items-start gap-3">
         <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${getCategoryColor(c.category)}20` }}>

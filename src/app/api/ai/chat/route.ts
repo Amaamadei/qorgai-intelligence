@@ -34,7 +34,7 @@ async function getCasesByIds(caseIds: string[]): Promise<Case[]> {
   }
 }
 
-async function getRecentCases(limit = 20): Promise<Case[]> {
+async function getRecentCases(limit = 100): Promise<Case[]> {
   try {
     const { data, error } = await supabaseAdmin
       .from('cases')
@@ -81,9 +81,9 @@ export async function POST(request: NextRequest) {
         contextCases = demoCases.filter(c => caseIds.includes(c.id));
       }
     } else {
-      contextCases = await getRecentCases(20);
+      contextCases = await getRecentCases(100);
       if (contextCases.length === 0) {
-        contextCases = demoCases.slice(0, 20);
+        contextCases = demoCases;
       }
     }
 

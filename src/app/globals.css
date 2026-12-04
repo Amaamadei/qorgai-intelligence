@@ -3,22 +3,22 @@
 @tailwind utilities;
 
 :root {
-  --background: #0a0f14;
-  --foreground: #e8eaed;
-  --card: #111820;
-  --card-foreground: #e8eaed;
-  --muted: #1a232d;
-  --muted-foreground: #8a94a0;
-  --border: #25303d;
-  --primary: #00b4d8;
-  --primary-foreground: #0a0f14;
-  --secondary: #1a232d;
-  --secondary-foreground: #e8eaed;
+  --background: #101113;
+  --foreground: #f5f5f5;
+  --card: #1c1e21;
+  --card-foreground: #f5f5f5;
+  --muted: #242629;
+  --muted-foreground: #9ca3af;
+  --border: #2a2d31;
+  --primary: #6b47dc;
+  --primary-foreground: #ffffff;
+  --secondary: #242629;
+  --secondary-foreground: #f5f5f5;
   --destructive: #ef4444;
-  --success: #22c55e;
+  --success: #10b981;
   --warning: #f59e0b;
   --info: #3b82f6;
-  --radius: 6px;
+  --radius: 4px;
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
@@ -37,6 +37,20 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   line-height: 1.5;
+}
+
+body {
+  font-size: 14px;
+  letter-spacing: 0.005em;
+}
+
+button, input, select, textarea {
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+::selection {
+  color: #fff;
+  background: #6b47dc;
 }
 
 a {
@@ -107,4 +121,24 @@ input, select, textarea {
 .react-flow__minimap-mask {
   background: rgba(0, 180, 216, 0.1);
   border: 1px solid var(--primary);
+}
+
+.react-flow__node {
+  color: var(--foreground);
+}
+
+.react-flow__edge-text {
+  fill: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 11px;
+}
+
+@media (max-width: 768px) {
+  aside[aria-label="Основная навигация"] {
+    width: 3.5rem;
+  }
+
+  .app-shell-main {
+    margin-left: 3.5rem;
+  }
 }
