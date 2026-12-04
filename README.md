@@ -1,122 +1,111 @@
-# QORGAI Intelligence
+# QORGAI — городская аналитика Кызылорды
 
-Situational analytics platform for municipal service requests. Demonstrates how city requests can be unified, classified, mapped, and analyzed.
+Панель для просмотра обращений жителей, их распределения по категориям и районам, а также связанных проблем. Проект показывает, как городские обращения можно собрать в одном интерфейсе с картой и ИИ-аналитиком.
 
-## Features
+<p align="center">
+  <img src="public/media/qorgai-dashboard.png" alt="Панель QORGAI: обращения, карта города и ИИ-аналитик" width="100%" />
+</p>
 
-- **Dashboard** - Overview with statistics and case list
-- **Map View** - Interactive map with filters and markers
-- **Case Details** - Side panel with AI analysis and similar cases
-- **Network Graph** - Visualize connections between related cases
-- **AI Analyst** - Chat interface for querying case data
+<p align="center">
+  <a href="https://qorgai-kzo-2026.vercel.app/">Открыть демо</a>
+  ·
+  <a href="https://github.com/Amaamadei/qorgai-intelligence">Исходный код</a>
+</p>
 
-## Tech Stack
+## Видео демонстрации
 
-- Next.js 14 (App Router)
-- TypeScript
-- Tailwind CSS
-- MapLibre GL JS
-- React Flow
-- Gemini AI (optional)
+[![Смотреть видео QORGAI](public/media/qorgai-dashboard.png)](public/media/qorgai-demo.mp4)
 
-## Getting Started
+> Видео встроено в репозиторий. Нажмите на изображение, чтобы открыть MP4.
 
-### Prerequisites
+## Возможности
 
-- Node.js 18+
-- npm or yarn
+- **Обзор обращений:** общая сводка, приоритеты, статусы и список сообщений.
+- **Карта:** примерное расположение обращений по районам Кызылорды.
+- **Поиск и фильтры:** отбор обращений по категориям и статусам.
+- **Связанные проблемы:** граф связей между похожими обращениями.
+- **ИИ-аналитик:** вопросы на естественном языке о данных и выявление возможных повторов.
+- **Демо-режим:** приложение можно открыть без подключения Supabase.
 
-### Installation
+> **О данных:** в демонстрационной версии используются синтетические записи. Число обращений и точки на карте не являются официальной статистикой и точными адресами.
+
+## Запуск на компьютере
+
+Понадобятся Node.js 18 или новее и npm.
 
 ```bash
-# Install dependencies
+git clone https://github.com/Amaamadei/qorgai-intelligence.git
+cd qorgai-intelligence
 npm install
+```
 
-# Copy environment variables
+Создайте локальный файл переменных окружения:
+
+```bash
 cp .env.example .env.local
+```
 
-# Run development server
+В Windows PowerShell вместо команды `cp` можно выполнить:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Добавьте нужные ключи в `.env.local`, затем запустите приложение:
+
+```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Откройте [http://localhost:3000](http://localhost:3000).
 
-### Environment Variables
+## Переменные окружения
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `NEXT_PUBLIC_MAPTILER_KEY` | No | Maptiler API key for map tiles |
-| `GEMINI_API_KEY` | No | Google Gemini API key for AI features |
-| `NEXT_PUBLIC_SUPABASE_URL` | No | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No | Supabase anonymous key |
-| `SUPABASE_SERVICE_ROLE_KEY` | No | Supabase service role key (server-only) |
+| Переменная | Нужна для | Примечание |
+| --- | --- | --- |
+| `NEXT_PUBLIC_MAPTILER_KEY` | Подложки карты MapTiler | Необязательно для запуска приложения |
+| `GEMINI_API_KEY` | Ответов Gemini в ИИ-аналитике | Храните только на сервере; не публикуйте ключ |
+| `NEXT_PUBLIC_SUPABASE_URL` | Подключения к Supabase | Необязательно для демо-режима |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Клиентских запросов к Supabase | Используется вместе с URL проекта |
+| `SUPABASE_SERVICE_ROLE_KEY` | Серверных операций и заполнения БД | Секретный ключ: не добавляйте в Git и не используйте в браузерном коде |
 
-The app works in **demo mode** without any API keys, using synthetic data.
+Не размещайте реальные ключи в README, коммитах или публичных сообщениях. Файл `.env.local` исключён из Git.
 
-## Project Structure
+## Supabase и демонстрационные данные
 
-```
-src/
-├── app/                    # Next.js App Router pages
-│   ├── api/               # API routes
-│   ├── globals.css        # Global styles & CSS variables
-│   ├── layout.tsx         # Root layout
-│   └── page.tsx           # Main dashboard
-├── components/            # React components
-│   ├── Sidebar.tsx
-│   ├── Header.tsx
-│   ├── CaseCard.tsx
-│   ├── CaseDetailPanel.tsx
-│   ├── FilterPanel.tsx
-│   ├── MapComponent.tsx
-│   ├── NetworkGraph.tsx
-│   └── AIAnalyst.tsx
-├── data/                  # Mock data
-│   └── cases.ts           # 56 demo cases
-├── lib/                   # Utilities
-│   ├── analytics.ts       # Filtering, sorting, stats
-│   └── ai.ts              # AI integration
-└── types/                 # TypeScript types
-    └── case.ts
-```
+Для подключения базы данных:
 
-## Demo Data
+1. Создайте проект Supabase.
+2. Выполните содержимое `supabase-schema.sql` в SQL Editor проекта.
+3. Заполните переменные Supabase в `.env.local`.
+4. Для демонстрационного заполнения базы запустите `npm run seed`.
 
-56 synthetic cases across 6 categories:
-- Water & Sewage (8)
-- Street Lighting (8)
-- Roads & Transport (8)
-- Waste Management (8)
-- Public Infrastructure (8)
-- Other (16)
+Команда `seed` добавляет тестовые записи. Выполняйте её только в базе, предназначенной для разработки или демонстрации.
 
-Cases include geographic clustering for demonstrating network analysis.
+## Технологии
 
-## AI Features
+- Next.js 14 и React
+- TypeScript и Tailwind CSS
+- MapLibre GL JS
+- React Flow
+- Supabase
+- Gemini API
 
-The AI Analyst provides:
-- Case classification & summarization
-- Pattern detection across cases
-- Priority assessment
-- Natural language Q&A about case data
+## Скрипты
 
-Requires `GEMINI_API_KEY` for live AI. Falls back to demo responses.
+| Команда | Действие |
+| --- | --- |
+| `npm run dev` | Запуск локального сервера разработки |
+| `npm run build` | Сборка приложения |
+| `npm run start` | Запуск собранного приложения |
+| `npm run lint` | Проверка стиля кода |
+| `npm run typecheck` | Проверка типов TypeScript |
+| `npm run seed` | Добавление демонстрационных записей в Supabase |
 
-## Deployment
+## Развёртывание
 
-### Vercel (Recommended)
+Проект можно подключить к Vercel через GitHub. Добавьте необходимые переменные окружения в настройках проекта Vercel и разверните ветку `main`.
 
-1. Push to GitHub
-2. Import in Vercel
-3. Add environment variables
-4. Deploy
-
-### Supabase Setup
-
-1. Create Supabase project
-2. Run `supabase-schema.sql` in SQL Editor
-3. Add credentials to environment variables
-
-## License
+## Лицензия
 
 MIT
