@@ -4,25 +4,16 @@ import { demoCases } from '@/data/cases';
 
 export function Header() {
   return (
-    <header className="h-16 px-6 border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-30">
-      <div className="flex items-center justify-between h-full">
-        <div className="flex items-center gap-4">
-          <h1 className="text-xl font-semibold text-foreground">QORGAI · Кызылорда</h1>
-          <span className="px-2 py-0.5 text-xs font-medium bg-primary/10 text-primary rounded-full">
-            ДЕМО-ДАННЫЕ
-          </span>
+    <header className="sticky top-0 z-30 border-b border-border bg-background/95 px-4 backdrop-blur-sm sm:px-8">
+      <div className="mx-auto flex h-12 max-w-[1880px] items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3 text-sm">
+          <span className="font-semibold text-foreground">Кызылорда</span>
+          <span aria-hidden="true" className="h-4 w-px bg-border" />
+          <span className="truncate text-xs text-muted-foreground">Демонстрационные сообщения жителей</span>
         </div>
-        
-        <div className="flex items-center gap-4">
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-muted rounded-lg text-sm text-muted-foreground font-mono">
-            <span className="w-1.5 h-1.5 rounded-full bg-success" />
-            Синтетические данные
-          </div>
-          
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-muted rounded-lg text-sm font-mono">
-            <span id="case-count" className="text-primary font-semibold">{demoCases.length}</span>
-            <span className="text-muted-foreground">обращений</span>
-          </div>
+        <div aria-label={`${demoCases.length} обращений`} className="flex shrink-0 items-center gap-2 font-mono text-xs tabular-nums">
+          <span className="text-muted-foreground">Обращения</span>
+          <span id="case-count" className="font-semibold text-foreground">{demoCases.length}</span>
         </div>
       </div>
     </header>

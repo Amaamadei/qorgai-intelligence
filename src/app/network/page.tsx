@@ -17,30 +17,29 @@ export default function NetworkPage() {
   return (
     <div className="min-h-screen bg-background">
       <Sidebar />
-      <main className="app-shell-main ml-60 min-h-screen">
+      <main className="app-shell-main min-h-screen">
         <Header />
         <div className="mx-auto flex max-w-[1800px] flex-col gap-4 p-5 md:h-[calc(100vh-4rem)] md:p-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Аналитика / граф объектов</p>
               <h1 className="text-2xl font-semibold tracking-tight">Связи между обращениями</h1>
               <p className="mt-1 text-sm text-muted-foreground">Связи рассчитаны по совпадению категории, района и формулировок.</p>
             </div>
             <label className="flex items-center gap-3 rounded border border-border bg-card px-3 py-2">
-              <span className="text-[11px] uppercase tracking-wider text-muted-foreground">Центр графа</span>
-              <select value={selectedCaseId ?? ''} onChange={event => setSelectedCaseId(event.target.value)} className="max-w-[280px] bg-transparent text-sm text-foreground outline-none">
+              <span className="text-sm text-muted-foreground">Центр графа</span>
+              <select aria-label="Центральное обращение графа" value={selectedCaseId ?? ''} onChange={event => setSelectedCaseId(event.target.value)} className="max-w-[min(280px,50vw)] bg-transparent text-base text-foreground md:text-sm">
                 {demoCases.map(item => <option key={item.id} value={item.id}>{item.id} · {item.title}</option>)}
               </select>
             </label>
           </div>
 
-          <div className="grid min-h-[520px] flex-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-            <section className="overflow-hidden rounded border border-border bg-card">
+          <div className="grid min-h-[520px] min-w-0 flex-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+            <section className="min-w-0 overflow-hidden rounded border border-border bg-card">
               <NetworkGraph cases={demoCases} selectedCaseId={selectedCaseId} onCaseClick={handleCaseClick} />
             </section>
             <aside className="flex min-h-0 flex-col rounded border border-border bg-card">
               <div className="border-b border-border px-4 py-3">
-                <p className="text-xs font-semibold uppercase tracking-wider">Текущий узел</p>
+                <p className="text-sm font-semibold">Текущий узел</p>
                 {selectedCase && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{selectedCase.id} · {selectedCase.title}</p>}
                 <p className="mt-2 font-mono text-[10px] text-muted-foreground">{relatedCases.length} потенциальных связей</p>
               </div>

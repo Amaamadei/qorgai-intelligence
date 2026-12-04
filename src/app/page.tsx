@@ -12,6 +12,7 @@ import { AIAnalyst } from '@/components/AIAnalyst';
 import { demoCases, getSimilarCases } from '@/data/cases';
 import { filterCases, sortCases, getDashboardStats, type MapFilters } from '@/lib/analytics';
 import type { Case } from '@/types/case';
+import { getCategoryColor, getCategoryLabel, getPriorityColor, getPriorityLabel, getStatusLabel } from '@/lib/analytics';
 
 export default function Dashboard() {
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
@@ -22,7 +23,7 @@ export default function Dashboard() {
     districts: [],
     date_range: { from: null, to: null },
   });
-  const [sortBy, setSortBy] = useState<'created_at' | 'priority' | 'category' | 'district'>('created_at');
+  const [sortBy, setSortBy] = useState<'created_at' | 'priority' | 'category' | 'district'>('priority');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [activeTab, setActiveTab] = useState<'list' | 'map'>('list');
   const [showFilters, setShowFilters] = useState(false);
@@ -74,17 +75,18 @@ export default function Dashboard() {
     <div className="min-h-screen bg-background">
       <Sidebar />
       
-      <div className="app-shell-main ml-60 flex min-h-screen flex-col">
+      <div className="app-shell-main flex min-h-screen min-w-0 flex-col">
         <Header />
         
-        <div className="flex-1 flex overflow-hidden">
+        <div className="flex min-w-0 flex-1 overflow-hidden">
           {/* Main content area */}
-          <div className={`flex-1 flex flex-col ${showFilters ? 'ml-72' : ''} ${showNetwork || showAI ? 'mr-96' : ''}`}>
+          <div className={`flex min-w-0 flex-1 flex-col ${showFilters ? 'ml-0 md:ml-72' : ''} ${showNetwork || showAI ? 'md:mr-96' : ''}`}>
             {/* Tab bar */}
-            <div className="flex px-6 py-3 border-b border-border bg-card/50 backdrop-blur-sm">
+            <div className="flex flex-wrap items-center gap-2 border-b border-border bg-card px-3 py-2 sm:px-6 sm:py-3">
+              <div className="flex items-center gap-1">
               <button
                 onClick={() => { setActiveTab('list'); setShowNetwork(false); setShowAI(false); }}
-                className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${
+                className={`min-h-11 px-3 py-2 text-sm font-medium rounded-t-lg transition-colors sm:px-4 ${
                   activeTab === 'list' 
                     ? 'bg-primary text-primary-foreground' 
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'
@@ -94,7 +96,7 @@ export default function Dashboard() {
               </button>
               <button
                 onClick={() => { setActiveTab('map'); setShowNetwork(false); setShowAI(false); }}
-                className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ml-2 ${
+                className={`min-h-11 px-3 py-2 text-sm font-medium rounded-t-lg transition-colors sm:px-4 ${
                   activeTab === 'map' 
                     ? 'bg-primary text-primary-foreground' 
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'
@@ -102,12 +104,13 @@ export default function Dashboard() {
               >
                 Карта
               </button>
-              <div className="flex-1" />
-              <div className="flex items-center gap-2">
+              </div>
+              <div className="ml-auto flex min-w-0 items-center gap-2">
                 <select
                   value={sortBy}
                   onChange={e => toggleSort(e.target.value as typeof sortBy)}
-                  className="px-3 py-1.5 text-sm bg-muted border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  aria-label="Сортировать обращения"
+                  className="min-w-0 max-w-[142px] rounded-lg border border-border bg-muted px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary sm:max-w-none sm:px-3"
                 >
                   <option value="created_at">По дате</option>
                   <option value="priority">По приоритету</option>
@@ -116,8 +119,8 @@ export default function Dashboard() {
                 </select>
                 <button
                   onClick={() => setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')}
-                  className="p-1.5 bg-muted border border-border rounded-lg hover:bg-muted/80 transition-colors"
-                  aria-label={sortOrder === 'asc' ? 'Sort descending' : 'Sort ascending'}
+                  className="min-h-11 min-w-11 rounded-lg border border-border bg-muted p-1.5 transition-colors hover:bg-muted/80"
+                  aria-label={sortOrder === 'asc' ? 'Сортировать по убыванию' : 'Сортировать по возрастанию'}
                 >
                   <svg className={`w-4 h-4 ${sortOrder === 'desc' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
@@ -125,8 +128,8 @@ export default function Dashboard() {
                 </button>
                 <button
                   onClick={() => setShowFilters(!showFilters)}
-                  className={`p-2 rounded-lg transition-colors ${showFilters ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/80'}`}
-                  aria-label={showFilters ? 'Hide filters' : 'Show filters'}
+                  className={`min-h-11 min-w-11 rounded-lg p-2 transition-colors ${showFilters ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/80'}`}
+                  aria-label={showFilters ? 'Скрыть фильтры' : 'Показать фильтры'}
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
@@ -139,49 +142,55 @@ export default function Dashboard() {
             {/* Content */}
             <div className="flex-1 overflow-hidden">
               {activeTab === 'list' && (
-                <div className="flex flex-col h-full p-6">
-                  <div className="mb-6">
-                    <h1 className="text-2xl font-semibold mb-2">Проблемы города</h1>
-                    <p className="text-muted-foreground">
-                      {filteredCases.length} из {demoCases.length} обращений · Кызылорда
-                      {filters.categories.length > 0 && ` • категорий: ${filters.categories.length}`}
-                      {filters.statuses.length > 0 && ` • статусов: ${filters.statuses.length}`}
-                      {filters.priorities.length > 0 && ` • приоритетов: ${filters.priorities.length}`}
-                      {filters.districts.length > 0 && ` • районов: ${filters.districts.length}`}
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
-                    <StatCard title="Всего обращений" value={stats.total_cases} icon="file-text" />
-                    <StatCard title="За 30 дней" value={stats.recent_count} icon="clock" color="var(--info)" />
-                    <StatCard title="Критических" value={stats.by_priority.critical} icon="alert-triangle" color="var(--destructive)" />
-                    <StatCard title="В работе" value={stats.by_status.in_progress} icon="loader" color="var(--warning)" />
-                  </div>
-
-                  <div className="flex-1 overflow-y-auto">
-                    {sortedCases.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
-                        <svg className="w-16 h-16 mb-4 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <p>По этим фильтрам обращений нет</p>
-                        <button onClick={handleResetFilters} className="mt-4 text-primary hover:underline text-sm">
-                          Сбросить фильтры
-                        </button>
+                <div className="flex h-full min-w-0 flex-col overflow-y-auto">
+                  <section className="border-b border-border px-4 py-5 sm:px-7 sm:py-7">
+                    <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Оперативная сводка · Кызылорда</p>
+                        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Городские обращения</h1>
+                        <p className="mt-1 text-sm text-muted-foreground">Приоритеты, районы и ход обработки сообщений жителей.</p>
                       </div>
-                    ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {sortedCases.map(c => (
-                          <CaseCard
-                            key={c.id}
-                            case={c}
-                            onClick={() => handleCaseClick(c.id)}
-                            selected={c.id === selectedCaseId}
-                          />
-                        ))}
+                      <span className="font-mono text-xs text-muted-foreground">ДЕМО · {filteredCases.length} ИЗ {demoCases.length}</span>
+                    </div>
+                    <div aria-label="Краткая сводка обращений" className="grid grid-cols-2 gap-y-4 border-t border-border pt-4 sm:grid-cols-4 sm:gap-6">
+                      <SummaryValue label="Всего сообщений" value={stats.total_cases} />
+                      <SummaryValue label="За последние 30 дней" value={stats.recent_count} />
+                      <SummaryValue label="Критический приоритет" value={stats.by_priority.critical} valueClass="text-destructive" />
+                      <SummaryValue label="В работе" value={stats.by_status.in_progress} valueClass="text-warning" />
+                    </div>
+                  </section>
+
+                  <section className="grid min-h-0 min-w-0 flex-1 xl:grid-cols-[minmax(0,1.65fr)_minmax(300px,0.8fr)]">
+                    <div className="relative min-h-[380px] border-b border-border xl:min-h-[560px] xl:border-b-0 xl:border-r">
+                      <div className="absolute left-4 top-4 z-10 max-w-[calc(100%-2rem)] border-l-2 border-primary bg-background px-3 py-2 sm:left-6 sm:top-6">
+                        <h2 className="text-sm font-medium">Распределение обращений</h2>
+                        <p className="mt-0.5 text-xs text-muted-foreground">Точки примерные и показывают районы, не точные адреса.</p>
                       </div>
-                    )}
-                  </div>
+                      <MapComponent cases={demoCases} filters={filters} selectedCaseId={selectedCaseId} onCaseClick={handleCaseClick} />
+                    </div>
+
+                    <div className="flex min-h-0 min-w-0 flex-col">
+                      <div className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-5">
+                        <div><h2 className="font-medium">На контроле</h2><p className="text-xs text-muted-foreground">Сначала наиболее срочные</p></div>
+                        <button type="button" onClick={() => setSortBy('priority')} className="min-h-10 px-2 text-xs text-primary hover:text-foreground">Приоритет</button>
+                      </div>
+                      <div className="min-h-0 flex-1 overflow-y-auto">
+                        {sortedCases.length ? sortedCases.slice(0, 16).map(c => (
+                          <button type="button" key={c.id} onClick={() => handleCaseClick(c.id)} className={`block w-full border-b border-border px-4 py-3 text-left transition-colors hover:bg-muted/70 sm:px-5 ${c.id === selectedCaseId ? 'border-l-2 border-l-primary bg-muted/50' : ''}`}>
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="font-mono text-[10px] text-muted-foreground">{c.id} · {c.district}</span>
+                              <span className="shrink-0 text-[11px] font-medium" style={{ color: getPriorityColor(c.priority) }}>{getPriorityLabel(c.priority)}</span>
+                            </div>
+                            <h3 className="mt-1 line-clamp-2 text-sm font-medium leading-5">{c.title}</h3>
+                            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                              <span className="inline-flex items-center gap-1.5"><span className="h-2 w-0.5" aria-hidden="true" style={{ backgroundColor: getCategoryColor(c.category) }} />{getCategoryLabel(c.category)}</span>
+                              <span>{getStatusLabel(c.status)}</span>
+                            </div>
+                          </button>
+                        )) : <div className="p-6 text-sm text-muted-foreground">Ничего не найдено. <button onClick={handleResetFilters} className="text-primary underline">Сбросить фильтры</button></div>}
+                      </div>
+                    </div>
+                  </section>
                 </div>
               )}
 
@@ -215,7 +224,7 @@ export default function Dashboard() {
 
           {/* Right side panels */}
           {(selectedCaseId || showNetwork || showAI) && (
-            <div className="fixed right-0 top-16 bottom-0 w-96 bg-card border-l border-border z-40 flex flex-col">
+            <div className="app-floating-panel fixed inset-x-0 bottom-0 z-40 flex w-full flex-col border-l border-border bg-card sm:right-0 sm:left-auto sm:w-96">
               <div className="flex border-b border-border">
                 <button
                   onClick={() => { setShowNetwork(false); setShowAI(false); }}
@@ -274,43 +283,10 @@ export default function Dashboard() {
           )}
         </div>
       </div>
-
-      <style jsx global>{`
-        @keyframes slide-in {
-          from { transform: translateX(100%); opacity: 0; }
-          to { transform: translateX(0); opacity: 1; }
-        }
-        @keyframes slide-down {
-          from { opacity: 0; transform: translateY(-10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-slide-in { animation: slide-in 0.2s ease-out; }
-        .animate-slide-down { animation: slide-down 0.15s ease-out; }
-        .map-marker:hover { z-index: 1000; }
-      `}</style>
     </div>
   );
 }
 
-function StatCard({ title, value, icon, color = 'var(--primary)' }: { title: string; value: number; icon: string; color?: string }) {
-  const icons: Record<string, JSX.Element> = {
-    'file-text': <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>,
-    'clock': <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>,
-    'alert-triangle': <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>,
-    'loader': <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>,
-  };
-
-  return (
-    <div className="p-4 bg-card border border-border rounded-lg">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">{title}</p>
-          <p className="text-2xl font-bold mt-1">{value}</p>
-        </div>
-        <div className="p-3 rounded-lg" style={{ backgroundColor: `${color}20` }}>
-          <span style={{ color }}>{icons[icon]}</span>
-        </div>
-      </div>
-    </div>
-  );
+function SummaryValue({ label, value, valueClass = 'text-foreground' }: { label: string; value: number; valueClass?: string }) {
+  return <div className="flex min-w-0 flex-col items-start gap-0.5"><span className="text-xs leading-4 text-muted-foreground sm:text-[11px]">{label}</span><strong className={`font-mono text-xl tabular-nums sm:text-2xl ${valueClass}`}>{value}</strong></div>;
 }

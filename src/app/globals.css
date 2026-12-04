@@ -3,24 +3,26 @@
 @tailwind utilities;
 
 :root {
-  --background: #101113;
-  --foreground: #f5f5f5;
-  --card: #1c1e21;
-  --card-foreground: #f5f5f5;
-  --muted: #242629;
-  --muted-foreground: #9ca3af;
-  --border: #2a2d31;
-  --primary: #6b47dc;
+  color-scheme: light;
+  --background: #f4f5f2;
+  --foreground: #171c19;
+  --card: #ffffff;
+  --card-foreground: #171c19;
+  --muted: #eceeeb;
+  --muted-foreground: #535d57;
+  --border: #d6dcd7;
+  --primary: #205b42;
   --primary-foreground: #ffffff;
-  --secondary: #242629;
-  --secondary-foreground: #f5f5f5;
-  --destructive: #ef4444;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --info: #3b82f6;
-  --radius: 4px;
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --secondary: #e7eae7;
+  --secondary-foreground: #171c19;
+  --destructive: #b42318;
+  --success: #187347;
+  --warning: #8a5a00;
+  --info: #285f86;
+  --radius: 3px;
+  --font-sans: 'Manrope', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+  --app-chrome-height: 104px;
 }
 
 * {
@@ -50,7 +52,7 @@ button, input, select, textarea {
 
 ::selection {
   color: #fff;
-  background: #6b47dc;
+  background: #205b42;
 }
 
 a {
@@ -60,6 +62,11 @@ a {
 
 button {
   font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 input, select, textarea {
@@ -133,12 +140,24 @@ input, select, textarea {
   font-size: 11px;
 }
 
-@media (max-width: 768px) {
-  aside[aria-label="Основная навигация"] {
-    width: 3.5rem;
-  }
+.map-marker:hover { z-index: 1000; }
 
-  .app-shell-main {
-    margin-left: 3.5rem;
+.app-shell-main { margin-left: 0 !important; min-width: 0; }
+.app-top-nav { background: #fff; }
+.app-floating-panel { top: var(--app-chrome-height); }
+.react-flow__background { background-color: var(--background); }
+
+@media (max-width: 767px) {
+  :root { --app-chrome-height: 104px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

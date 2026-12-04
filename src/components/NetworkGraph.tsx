@@ -23,10 +23,9 @@ function CaseNode({ data }: { data: CaseNodeData }) {
   const color = getCategoryColor(item.category);
 
   return (
-    <div className={`w-[220px] rounded border bg-card px-3 py-2.5 shadow-lg ${selected ? 'border-primary ring-1 ring-primary' : 'border-border'}`}>
-      <div className="mb-2 flex items-center justify-between gap-2">
+    <div className={`w-[220px] border bg-card px-3 py-2.5 ${selected ? 'border-primary ring-1 ring-primary' : 'border-border'}`}>
+      <div className="mb-2">
         <span className="font-mono text-[10px] text-muted-foreground">{item.id}</span>
-        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
       </div>
       <p className="line-clamp-2 text-xs font-medium leading-5 text-foreground">{item.title}</p>
       <div className="mt-2 flex flex-wrap gap-1">
@@ -73,8 +72,8 @@ export function NetworkGraph({ cases, selectedCaseId, onCaseClick }: NetworkGrap
       target: item.id,
       type: 'smoothstep',
       label: getRelationshipReason(activeCase, item),
-      labelStyle: { fill: '#9ca3af', fontSize: 10 },
-      labelBgStyle: { fill: '#1c1e21' },
+      labelStyle: { fill: '#535d57', fontSize: 10 },
+      labelBgStyle: { fill: '#ffffff' },
       style: { stroke: getCategoryColor(activeCase.category), strokeWidth: 1.5 },
     }));
   }, [activeCase, relatedCases]);
@@ -88,7 +87,7 @@ export function NetworkGraph({ cases, selectedCaseId, onCaseClick }: NetworkGrap
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Связанные обращения</p>
+          <p className="text-sm font-semibold text-foreground">Связанные обращения</p>
             <p className="mt-1 text-[11px] text-muted-foreground">Связи предполагают общую категорию, район или похожее описание.</p>
           </div>
           {activeCase && <span className="font-mono text-[11px] text-muted-foreground">{relatedCases.length} связей</span>}
@@ -105,9 +104,9 @@ export function NetworkGraph({ cases, selectedCaseId, onCaseClick }: NetworkGrap
             elementsSelectable
             proOptions={{ hideAttribution: true }}
           >
-            <Background color="#2a2d31" gap={22} />
+            <Background color="#d6dcd7" gap={22} />
             <Controls />
-            <MiniMap nodeColor={node => getCategoryColor((node.data as CaseNodeData).case.category)} maskColor="rgba(16,17,19,0.72)" />
+            <MiniMap nodeColor={node => getCategoryColor((node.data as CaseNodeData).case.category)} maskColor="rgba(220,225,221,0.72)" />
           </ReactFlow>
         </div>
       </div>

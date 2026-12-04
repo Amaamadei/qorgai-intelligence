@@ -138,20 +138,20 @@ export function getPriorityColor(priority: CasePriority): string {
   const colors: Record<CasePriority, string> = {
     low: 'var(--success)',
     medium: 'var(--warning)',
-    high: 'var(--destructive)',
-    critical: '#dc2626',
+    high: '#a63d12',
+    critical: 'var(--destructive)',
   };
   return colors[priority];
 }
 
 export function getCategoryColor(category: CaseCategory): string {
   const colors: Record<CaseCategory, string> = {
-    water: '#06b6d4',
-    lighting: '#fbbf24',
-    roads: '#f97316',
-    waste: '#84cc16',
-    infrastructure: '#a855f7',
-    other: '#64748b',
+    water: '#256b86',
+    lighting: '#825900',
+    roads: '#315f91',
+    waste: '#247247',
+    infrastructure: '#795d31',
+    other: '#59616d',
   };
   return colors[category];
 }

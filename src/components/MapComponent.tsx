@@ -67,7 +67,7 @@ export function MapComponent({ cases, filters, selectedCaseId, onCaseClick }: Ma
 
     const accessToken = process.env.NEXT_PUBLIC_MAPTILER_KEY || process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
     const styleUrl = accessToken
-      ? `https://api.maptiler.com/maps/streets-v2-dark/style.json?key=${accessToken}`
+      ? `https://api.maptiler.com/maps/streets-v2/style.json?key=${accessToken}`
       : {
           version: 8 as const,
           sources: {
@@ -160,7 +160,7 @@ export function MapComponent({ cases, filters, selectedCaseId, onCaseClick }: Ma
         </div>
       )}
       
-      <div className="absolute bottom-4 left-4 right-4 md:left-auto md:right-4 md:bottom-4 md:w-64 bg-card/95 backdrop-blur-sm border border-border rounded-lg p-3 shadow-lg">
+      <div className="absolute bottom-14 left-4 right-16 border border-border bg-card p-3 shadow-lg md:bottom-4 md:left-auto md:right-4 md:w-64">
         <div className="text-xs text-muted-foreground mb-2">Категории обращений</div>
         <div className="flex flex-wrap gap-2">
           {[
@@ -172,7 +172,7 @@ export function MapComponent({ cases, filters, selectedCaseId, onCaseClick }: Ma
             { label: 'Другое', color: getCategoryColor('other') },
           ].map(item => (
             <span key={item.label} className="flex items-center gap-1 text-xs">
-              <span className="w-3 h-3 rounded-full border border-white/20" style={{ backgroundColor: item.color }} />
+              <span className="h-2.5 w-3 shrink-0 border border-white/20" style={{ backgroundColor: item.color }} />
               {item.label}
             </span>
           ))}

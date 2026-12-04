@@ -190,18 +190,14 @@ export function AIAnalyst({ cases, selectedCaseId }: AIAnalystProps) {
         
         {loading && (
           <div className="flex gap-3">
-            <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center text-primary">
               <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
               </svg>
             </div>
             <div className="px-4 py-2 bg-muted rounded-2xl rounded-tl-none max-w-[80%]">
-              <div className="flex gap-1">
-                <span className="w-2 h-2 bg-primary/50 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                <span className="w-2 h-2 bg-primary/50 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                <span className="w-2 h-2 bg-primary/50 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-              </div>
+              <p role="status" className="text-sm text-muted-foreground">ИИ готовит ответ…</p>
             </div>
           </div>
         )}
@@ -209,14 +205,16 @@ export function AIAnalyst({ cases, selectedCaseId }: AIAnalystProps) {
         <div ref={messagesEndRef} />
       </div>
 
-      <form onSubmit={handleSend} className="p-4 border-t border-border">
+      <form onSubmit={handleSend} className="border-t border-border p-4">
+        <label htmlFor="ai-question" className="mb-2 block text-sm text-muted-foreground">Сообщение аналитику</label>
         <div className="flex gap-2">
           <textarea
+            id="ai-question"
             ref={inputRef}
             value={input}
             onChange={e => setInput(e.target.value)}
             placeholder="Например: какие проблемы повторяются в центре?"
-            className="flex-1 px-4 py-3 bg-muted border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none text-sm"
+            className="min-w-0 flex-1 resize-none rounded-lg border border-border bg-muted px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-primary md:text-sm"
             rows={1}
             disabled={loading}
           />

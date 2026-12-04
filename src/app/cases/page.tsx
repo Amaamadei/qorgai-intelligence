@@ -26,33 +26,32 @@ export default function CasesPage() {
   return (
     <div className="min-h-screen bg-background">
       <Sidebar />
-      <main className="app-shell-main ml-60 min-h-screen">
+      <main className="app-shell-main min-h-screen">
         <Header />
         <div className="mx-auto max-w-[1600px] p-5 md:p-8">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Реестр / Кызылорда</p>
               <h1 className="text-2xl font-semibold tracking-tight">Обращения</h1>
               <p className="mt-1 text-sm text-muted-foreground">Поиск и просмотр демонстрационных городских сообщений</p>
             </div>
             <span className="font-mono text-xs text-muted-foreground">{filteredCases.length} / {demoCases.length} записей</span>
           </div>
 
-          <section className="mb-5 grid gap-3 rounded border border-border bg-card p-4 md:grid-cols-[minmax(220px,1fr)_220px_220px]">
+          <section className="mb-5 grid min-w-0 gap-3 rounded border border-border bg-card p-4 md:grid-cols-[minmax(180px,1fr)_180px_180px] xl:grid-cols-[minmax(220px,1fr)_220px_220px]">
             <label className="block">
-              <span className="mb-1.5 block text-[11px] uppercase tracking-wider text-muted-foreground">Поиск по тексту, району или ID</span>
-              <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Например, выбоина или CASE-00017" className="w-full rounded-sm border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
+              <span className="mb-1.5 block text-sm text-muted-foreground">Поиск по тексту, району или ID</span>
+              <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Например, выбоина или CASE-00017" className="min-h-11 w-full rounded-sm border border-border bg-background px-3 py-2 text-base focus:border-primary md:text-sm" />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-[11px] uppercase tracking-wider text-muted-foreground">Категория</span>
-              <select value={category} onChange={event => setCategory(event.target.value as CaseCategory | '')} className="w-full rounded-sm border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary">
+              <span className="mb-1.5 block text-sm text-muted-foreground">Категория</span>
+              <select value={category} onChange={event => setCategory(event.target.value as CaseCategory | '')} className="min-h-11 w-full rounded-sm border border-border bg-background px-3 py-2 text-base focus:border-primary md:text-sm">
                 <option value="">Все категории</option>
                 {(['water', 'lighting', 'roads', 'waste', 'infrastructure', 'other'] as CaseCategory[]).map(value => <option key={value} value={value}>{getCategoryLabel(value)}</option>)}
               </select>
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-[11px] uppercase tracking-wider text-muted-foreground">Статус</span>
-              <select value={status} onChange={event => setStatus(event.target.value as CaseStatus | '')} className="w-full rounded-sm border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary">
+              <span className="mb-1.5 block text-sm text-muted-foreground">Статус</span>
+              <select value={status} onChange={event => setStatus(event.target.value as CaseStatus | '')} className="min-h-11 w-full rounded-sm border border-border bg-background px-3 py-2 text-base focus:border-primary md:text-sm">
                 <option value="">Все статусы</option>
                 {(['new', 'in_progress', 'resolved', 'closed', 'rejected'] as CaseStatus[]).map(value => <option key={value} value={value}>{getStatusLabel(value)}</option>)}
               </select>
@@ -60,7 +59,7 @@ export default function CasesPage() {
           </section>
 
           {filteredCases.length ? (
-            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <section className="mx-auto w-full max-w-[1180px] border-t border-border">
               {filteredCases.map(item => <CaseCard key={item.id} case={item} onClick={() => setSelectedCase(item)} selected={selectedCase?.id === item.id} />)}
             </section>
           ) : (

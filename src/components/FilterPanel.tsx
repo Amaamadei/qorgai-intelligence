@@ -59,7 +59,7 @@ export function FilterPanel({ filters, onChange, onReset }: FilterPanelProps) {
     filters.date_range.from || filters.date_range.to;
 
   return (
-    <div className="fixed left-60 top-16 bottom-0 z-30 flex w-72 flex-col overflow-hidden border-r border-border bg-card">
+    <div className="app-floating-panel fixed bottom-0 left-0 z-40 flex w-[min(18rem,100vw)] flex-col overflow-hidden border-r border-border bg-card shadow-sm md:w-72">
       <div className="p-4 border-b border-border flex items-center justify-between">
         <h2 className="font-semibold">Фильтры</h2>
         {hasActiveFilters && (
@@ -207,7 +207,7 @@ function FilterSection({ title, children, expanded, onToggle }: {
         </svg>
       </button>
       {expanded && (
-        <div className="p-4 border-t border-border animate-slide-down">
+        <div className="border-t border-border p-4">
           {children}
         </div>
       )}
