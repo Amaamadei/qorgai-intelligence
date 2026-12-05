@@ -25,31 +25,41 @@ function createMarkerElement(c: Case, selectedCaseId: string | null) {
   el.style.cssText = `
     width: ${isSelected ? '28px' : '20px'};
     height: ${isSelected ? '28px' : '20px'};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  `;
+
+  // MapLibre positions the marker root with a translate transform. Keep hover
+  // animation on a child so it cannot overwrite the geographic position.
+  const dot = document.createElement('span');
+  dot.style.cssText = `
+    width: ${isSelected ? '28px' : '20px'};
+    height: ${isSelected ? '28px' : '20px'};
     border-radius: 50%;
     background: ${color};
     border: ${isSelected ? '3px solid white' : '2px solid white'};
     box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-    cursor: pointer;
     transition: transform 0.15s, box-shadow 0.15s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    transform-origin: center;
   `;
   
   if (isSelected) {
-    el.style.boxShadow = '0 0 0 3px ' + color + ', 0 4px 12px rgba(0,0,0,0.5)';
+    dot.style.boxShadow = '0 0 0 3px ' + color + ', 0 4px 12px rgba(0,0,0,0.5)';
   }
+  el.appendChild(dot);
 
   el.addEventListener('mouseenter', () => {
-    el.style.transform = 'scale(1.2)';
-    el.style.boxShadow = '0 4px 16px rgba(0,0,0,0.5)';
+    dot.style.transform = 'scale(1.2)';
+    dot.style.boxShadow = '0 4px 16px rgba(0,0,0,0.5)';
   });
   el.addEventListener('mouseleave', () => {
-    el.style.transform = 'scale(1)';
+    dot.style.transform = 'scale(1)';
     if (isSelected) {
-      el.style.boxShadow = '0 0 0 3px ' + color + ', 0 4px 12px rgba(0,0,0,0.5)';
+      dot.style.boxShadow = '0 0 0 3px ' + color + ', 0 4px 12px rgba(0,0,0,0.5)';
     } else {
-      el.style.boxShadow = '0 2px 8px rgba(0,0,0,0.4)';
+      dot.style.boxShadow = '0 2px 8px rgba(0,0,0,0.4)';
     }
   });
 
