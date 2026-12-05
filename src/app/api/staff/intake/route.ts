@@ -2,12 +2,13 @@ import { NextResponse } from 'next/server';
 import { getStaffProfile } from '@/lib/staff-auth';
 import { supabaseAdmin } from '@/lib/supabase/server';
 
-const safeColumns = 'id,reference,title,description,category,district,address,phone_verified,status,operator_note,created_at,updated_at';
+const sharedColumns = 'id,reference,title,description,category,district,address,phone_verified,status,operator_note,created_at,updated_at';
 
 export async function GET(request: Request) {
   const profile = await getStaffProfile(request);
   if (!profile) return NextResponse.json({ error: 'Требуется вход сотрудника.' }, { status: 401 });
-  let query = supabaseAdmin.from('intake_requests').select(safeColumns).order('created_at', { ascending: false }).limit(300);
+  const columns = profile.role === 'operator' ? `${sharedColumns},phone` : sharedColumns;
+  let query = supabaseAdmin.from('intake_requests').select(columns).order('created_at', { ascending: false }).limit(300);
   if (profile.role === 'manager') query = query.eq('district', 'Посёлок Тасбогет');
   const { data, error } = await query;
   if (error) return NextResponse.json({ error: 'Не удалось загрузить обращения.' }, { status: 503 });
