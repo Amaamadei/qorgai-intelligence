@@ -7,20 +7,20 @@
 </p>
 
 <p align="center">
-  <a href="https://qorgai-kzo-2026.vercel.app/">Открыть демо</a>
+  <a href="https://qorgai-kzo-2026.vercel.app/">Основной сайт</a>
   ·
   <a href="https://github.com/Amaamadei/qorgai-intelligence">Исходный код</a>
 </p>
 
-## Слайд для защиты · 3 минуты
+## Презентация проекта
 
 <p align="center">
   <img src="public/media/qorgai-project-slide.png" alt="QORGAI: один слайд о проекте и пяти критериях оценки" width="100%" />
 </p>
 
-[Скачать PowerPoint](public/media/qorgai-project-slide.pptx) · [Открыть видео демонстрации](public/media/qorgai-demo.mp4)
+[Открыть слайд в PDF](public/media/qorgai-project-slide.pdf) · [Смотреть видео демонстрации](public/media/qorgai-demo.mp4)
 
-В заметках PowerPoint есть короткий сценарий выступления. В слайде отдельно отмечено, что записи демонстрационные, а подключение официального канала 109 — следующий шаг.
+В превью показана страница приложенного PDF. В слайде отмечено, что записи демонстрационные, а подключение официального канала 109 — следующий шаг.
 
 ## Видео демонстрации
 
